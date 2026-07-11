@@ -8,14 +8,12 @@ const {
   wrapIndex
 } = require('../../src/ui/roleCarousel')
 
-const COVER_TONES = ['ice', 'warm', 'amber', 'lilac', 'azure', 'moon']
-
 function shortRoleName(roleName) {
   const match = /[（(]([^）)]+)[）)]/.exec(roleName || '')
   return match ? match[1] : (roleName || '角色名称')
 }
 
-function roleViewModel(role, index) {
+function roleViewModel(role) {
   const keywords = Array.isArray(role.visual_keywords)
     ? role.visual_keywords.slice(0, 2).join(' · ')
     : ''
@@ -23,8 +21,7 @@ function roleViewModel(role, index) {
   return {
     ...role,
     displayName: shortRoleName(role.role_name),
-    displaySubtitle: keywords || '一句短文案',
-    coverTone: COVER_TONES[index % COVER_TONES.length]
+    displaySubtitle: keywords || '一句短文案'
   }
 }
 

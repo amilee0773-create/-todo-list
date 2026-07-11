@@ -1,14 +1,11 @@
 <view class="select-page">
   <image
-    class="approved-ambient"
-    src="/assets/select/approved-reference.png"
+    class="select-page-bg"
+    src="/assets/backgrounds/select-black-wave.jpg"
     mode="aspectFill"
     aria-hidden="true"
   ></image>
-  <view class="mist-field mist-field-a"></view>
-  <view class="mist-field mist-field-b"></view>
-  <view class="mist-field mist-field-c"></view>
-  <view class="mist-field mist-field-d"></view>
+  <view class="select-page-mask" aria-hidden="true"></view>
 
   <view class="select-header" style="top: {{headerTop}}px;">
     <text class="select-title">选择陪伴角色</text>
@@ -45,9 +42,7 @@
           <text class="role-name">{{item.displayName}}</text>
           <text class="role-subtitle">{{item.displaySubtitle}}</text>
         </view>
-        <view class="role-cover role-cover-{{item.coverTone}}" aria-hidden="true">
-          <view class="role-cover-light"></view>
-        </view>
+        <view class="role-cover" aria-hidden="true"></view>
       </view>
     </view>
   </view>
@@ -61,17 +56,16 @@
   </view>
 
   <view class="selection-dock" style="bottom: calc({{bottomInset}}px + 10rpx);">
-    <view class="dock-cover role-cover-{{selectedRole.coverTone}}" aria-hidden="true">
-      <view class="role-cover-light"></view>
-    </view>
+    <view class="dock-cover" aria-hidden="true"></view>
     <view class="dock-copy">
-      <text class="dock-name">{{selectedRole.displayName || '角色名称'}}</text>
-      <text class="dock-subtitle">{{selectedRole.mbti_type || 'MBTI'}} · {{selectedRole.displaySubtitle || '鼓励方式'}}</text>
+      <text class="dock-name">你正在选择陪伴角色</text>
+      <text class="dock-subtitle">找到最适合你的陪伴方式</text>
     </view>
     <button
       class="dock-confirm"
       bindtap="onConfirmRole"
+      hover-class="none"
       aria-label="确认选择{{selectedRole.displayName}}"
-    ></button>
+    >确认选择</button>
   </view>
 </view>

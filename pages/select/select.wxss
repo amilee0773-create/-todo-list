@@ -1,8 +1,13 @@
+/* 选角色页 · 半透明 liquid-glass + 轻遮罩海浪
+ * 几何（left/top/width/height/transform/旋转）保持锁定
+ * 关闭绿灯球遗留黑块；玻璃面在 ::before，深度板 ::after 仅保留几何
+ */
+
 page {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #a8c2e2;
+  background: #000000;
 }
 
 .select-page {
@@ -11,65 +16,35 @@ page {
   height: 100vh;
   overflow: hidden;
   color: #ffffff;
-  background:
-    radial-gradient(circle at 76% 17%, rgba(91, 157, 217, 0.58) 0%, transparent 35%),
-    radial-gradient(circle at 34% 50%, rgba(155, 155, 208, 0.54) 0%, transparent 40%),
-    linear-gradient(164deg, #9bb7d4 0%, #91acd0 36%, #b5bfd7 69%, #9fb8d3 100%);
+  background: #000000;
 }
 
-.approved-ambient {
+.select-page-bg {
   position: absolute;
-  left: -120rpx;
-  top: -120rpx;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
   z-index: 0;
-  width: 990rpx;
-  height: calc(100% + 240rpx);
-  opacity: 0.48;
-  filter: blur(52rpx) saturate(0.92);
-  transform: scale(1.08);
   pointer-events: none;
+  opacity: 1;
+  filter: none;
 }
 
-.mist-field {
+.select-page-mask {
   position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
   z-index: 1;
-  border-radius: 50%;
-  filter: blur(28px);
   pointer-events: none;
-}
-
-.mist-field-a {
-  top: 80rpx;
-  right: -90rpx;
-  width: 500rpx;
-  height: 420rpx;
-  background: rgba(73, 143, 209, 0.42);
-}
-
-.mist-field-b {
-  top: 500rpx;
-  left: -160rpx;
-  width: 560rpx;
-  height: 680rpx;
-  background: rgba(170, 173, 222, 0.38);
-}
-
-.mist-field-c {
-  right: -80rpx;
-  bottom: 120rpx;
-  width: 420rpx;
-  height: 420rpx;
-  background: rgba(220, 205, 232, 0.28);
-}
-
-.mist-field-d {
-  top: 250rpx;
-  left: 120rpx;
-  width: 430rpx;
-  height: 310rpx;
-  border-radius: 44%;
-  background: rgba(70, 115, 169, 0.2);
-  transform: rotate(-16deg);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.22) 0%,
+    rgba(0, 0, 0, 0.08) 48%,
+    rgba(0, 0, 0, 0.26) 100%
+  );
 }
 
 .select-header {
@@ -78,7 +53,6 @@ page {
   z-index: 220;
   width: 450rpx;
   pointer-events: none;
-  text-shadow: 0 4rpx 18rpx rgba(48, 89, 140, 0.2);
 }
 
 .select-title,
@@ -91,7 +65,7 @@ page {
   font-weight: 650;
   line-height: 1.26;
   letter-spacing: 0.5rpx;
-  color: rgba(255, 255, 255, 0.98);
+  color: rgba(255, 255, 255, 0.94);
 }
 
 .select-subtitle-row {
@@ -103,13 +77,13 @@ page {
 .select-profile-icon {
   width: 68rpx;
   height: 68rpx;
+  border-radius: 50%;
+  border: 1rpx solid rgba(255, 255, 255, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid rgba(255, 255, 255, 0.32);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
 }
 
 .select-profile-image {
@@ -124,7 +98,7 @@ page {
   font-size: 29rpx;
   font-weight: 500;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.76);
+  color: rgba(255, 255, 255, 0.58);
 }
 
 .carousel-stage {
@@ -149,20 +123,54 @@ page {
   position: absolute;
   box-sizing: border-box;
   transform-origin: center center;
-  overflow: hidden;
-  border: 2rpx solid rgba(255, 255, 255, 0.68);
+  overflow: visible;
+  border: 0;
   border-radius: 38rpx;
-  background: linear-gradient(108deg, rgba(255, 255, 255, 0.44), rgba(227, 239, 252, 0.24));
+  background: transparent;
+  box-shadow: none;
+  transition: transform 420ms cubic-bezier(0.22, 0.78, 0.18, 1);
+}
+
+/* Depth slab — geometry locked; closed so no second black outline */
+.role-card::after {
+  content: '';
+  position: absolute;
+  left: 6rpx;
+  top: 8rpx;
+  right: -6rpx;
+  bottom: -8rpx;
+  z-index: 0;
+  pointer-events: none;
+  border: 1rpx solid transparent;
+  border-radius: 40rpx;
+  background: none;
+  background-image: none;
+  box-shadow: none;
+  filter: none;
+  opacity: 0;
+}
+
+/* Face glass — single visible card body (liquid-glass) */
+.role-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 1rpx solid rgba(255, 255, 255, 0.15);
+  border-right-width: 1rpx;
+  border-bottom-width: 1rpx;
+  border-radius: 38rpx;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.70) 50%, rgba(255, 255, 255, 0) 100%) bottom center / 58% 5rpx no-repeat,
+    linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.055) 48%, rgba(0, 0, 0, 0.30) 100%);
   box-shadow:
-    0 28rpx 70rpx rgba(45, 80, 125, 0.16),
-    inset 0 2rpx 0 rgba(255, 255, 255, 0.68);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  transition:
-    transform 420ms cubic-bezier(0.22, 0.78, 0.18, 1),
-    box-shadow 280ms ease,
-    border-color 280ms ease,
-    background 280ms ease;
+    0 16rpx 36rpx rgba(0, 0, 0, 0.24),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px) saturate(115%);
+  -webkit-backdrop-filter: blur(18px) saturate(115%);
+  opacity: 1;
 }
 
 .carousel-stage.is-dragging .role-card-anchor,
@@ -171,12 +179,28 @@ page {
 }
 
 .role-card.is-selected {
-  border-color: rgba(255, 255, 255, 0.92);
-  background: linear-gradient(108deg, rgba(255, 255, 255, 0.52), rgba(225, 240, 255, 0.3));
+  background: transparent;
+  box-shadow: none;
+}
+
+.role-card.is-selected::before {
+  border-color: rgba(0, 255, 185, 0.42);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.78) 50%, rgba(255, 255, 255, 0) 100%) bottom center / 58% 5rpx no-repeat,
+    linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.075) 52%, rgba(0, 0, 0, 0.22) 100%);
   box-shadow:
-    0 32rpx 80rpx rgba(45, 80, 125, 0.22),
-    0 0 34rpx rgba(235, 247, 255, 0.34),
-    inset 0 2rpx 0 rgba(255, 255, 255, 0.88);
+    0 16rpx 36rpx rgba(0, 0, 0, 0.26),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.16);
+  opacity: 1;
+}
+
+.role-card.is-selected::after {
+  border-color: transparent;
+  background: none;
+  background-image: none;
+  box-shadow: none;
+  filter: none;
+  opacity: 0;
 }
 
 .role-card-anchor.is-hidden {
@@ -187,9 +211,9 @@ page {
   position: absolute;
   left: 30rpx;
   top: 50%;
+  z-index: 2;
   width: 290rpx;
   transform: translateY(-50%);
-  text-shadow: 0 3rpx 14rpx rgba(51, 82, 124, 0.18);
 }
 
 .role-name,
@@ -204,7 +228,7 @@ page {
   font-size: 36rpx;
   font-weight: 650;
   line-height: 1.25;
-  color: rgba(255, 255, 255, 0.98);
+  color: rgba(255, 255, 255, 0.94);
 }
 
 .role-subtitle {
@@ -212,66 +236,61 @@ page {
   font-size: 26rpx;
   font-weight: 450;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.74);
-}
-
-.role-cover,
-.dock-cover {
-  position: absolute;
-  box-sizing: border-box;
-  overflow: hidden;
-  border: 2rpx solid rgba(255, 255, 255, 0.72);
-  background: rgba(210, 229, 247, 0.7);
-  box-shadow:
-    inset 0 0 28rpx rgba(255, 255, 255, 0.46),
-    0 12rpx 32rpx rgba(69, 100, 141, 0.12);
+  color: rgba(255, 255, 255, 0.58);
 }
 
 .role-card .role-cover {
-  top: 16rpx;
-  right: 20rpx;
-  width: 176rpx;
-  height: 176rpx;
-  border-radius: 38rpx;
-}
-
-.role-cover-light {
   position: absolute;
-  left: 16%;
-  top: 12%;
-  width: 68%;
-  height: 68%;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.34);
-  filter: blur(14px);
+  top: 8rpx;
+  right: 8rpx;
+  z-index: 2;
+  width: 188rpx;
+  height: 188rpx;
+  border-radius: 28rpx;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
 }
 
-.role-cover-ice {
-  background: linear-gradient(138deg, #c8eff9 0%, #a9c9ec 50%, #c6bde9 100%);
+/* Closed depth twin — was black offset block */
+.role-card .role-cover::after {
+  content: '';
+  position: absolute;
+  left: 5rpx;
+  top: 6rpx;
+  right: -5rpx;
+  bottom: -6rpx;
+  z-index: 0;
+  border: 1rpx solid transparent;
+  border-radius: 30rpx;
+  background: none;
+  background-image: none;
+  box-shadow: none;
+  filter: none;
+  opacity: 0;
 }
 
-.role-cover-mint {
-  background: linear-gradient(138deg, #ccf0e4 0%, #b9dff0 56%, #c8c3ea 100%);
-}
-
-.role-cover-lilac {
-  background: linear-gradient(138deg, #d7e9f7 0%, #c8c0ed 56%, #edc8df 100%);
-}
-
-.role-cover-moon {
-  background: linear-gradient(138deg, #abc9ed 0%, #c4c2eb 54%, #ddcae8 100%);
-}
-
-.role-cover-azure {
-  background: linear-gradient(138deg, #cce7fb 0%, #abcff0 58%, #cfcaeb 100%);
-}
-
-.role-cover-warm {
-  background: linear-gradient(138deg, #ffe6b8 0%, #ffc8af 52%, #e8b8d7 100%);
-}
-
-.role-cover-amber {
-  background: linear-gradient(138deg, #ffe9bd 0%, #ffc68f 52%, #f0c4cd 100%);
+/* Single IP glass window — no energy orb / no opaque black */
+.role-card .role-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  border-right-width: 1rpx;
+  border-bottom-width: 1rpx;
+  border-radius: 28rpx;
+  background: radial-gradient(
+    circle at 45% 35%,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.055) 42%,
+    rgba(0, 0, 0, 0.10) 100%
+  );
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.08);
+  filter: none;
+  opacity: 1;
 }
 
 .position-meter {
@@ -292,7 +311,7 @@ page {
   width: 17rpx;
   height: 3rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.48);
+  background: rgba(255, 255, 255, 0.42);
 }
 
 .meter-tick:nth-child(3n) {
@@ -302,8 +321,8 @@ page {
 .meter-tick.is-active {
   width: 32rpx;
   height: 5rpx;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 0 14rpx rgba(255, 255, 255, 0.48);
+  background: #00FFB9;
+  box-shadow: none;
 }
 
 .selection-dock {
@@ -313,31 +332,113 @@ page {
   width: 668rpx;
   height: 154rpx;
   transform: translateX(-50%);
-  overflow: hidden;
-  border: 2rpx solid rgba(255, 255, 255, 0.72);
+  overflow: visible;
+  border: 0;
   border-radius: 38rpx;
-  background: linear-gradient(105deg, rgba(255, 255, 255, 0.52), rgba(226, 239, 253, 0.3));
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Closed dock depth twin */
+.selection-dock::after {
+  content: '';
+  position: absolute;
+  left: 6rpx;
+  top: 8rpx;
+  right: -6rpx;
+  bottom: -8rpx;
+  z-index: 0;
+  pointer-events: none;
+  border: 1rpx solid transparent;
+  border-radius: 40rpx;
+  background: none;
+  background-image: none;
+  box-shadow: none;
+  filter: none;
+  opacity: 0;
+}
+
+/* Dock face glass */
+.selection-dock::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 1rpx solid rgba(255, 255, 255, 0.15);
+  border-right-width: 1rpx;
+  border-bottom-width: 1rpx;
+  border-radius: 38rpx;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.70) 50%, rgba(255, 255, 255, 0) 100%) bottom center / 60% 5rpx no-repeat,
+    linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.035) 52%, rgba(0, 0, 0, 0.38) 100%);
   box-shadow:
-    0 28rpx 72rpx rgba(45, 80, 125, 0.22),
-    inset 0 2rpx 0 rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+    0 18rpx 42rpx rgba(0, 0, 0, 0.28),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(20px) saturate(112%);
+  -webkit-backdrop-filter: blur(20px) saturate(112%);
+  opacity: 1;
 }
 
 .dock-cover {
-  left: 18rpx;
-  top: 18rpx;
-  width: 118rpx;
-  height: 118rpx;
-  border-radius: 28rpx;
+  position: absolute;
+  left: 10rpx;
+  top: 10rpx;
+  z-index: 2;
+  width: 134rpx;
+  height: 134rpx;
+  border-radius: 24rpx;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+.dock-cover::after {
+  content: '';
+  position: absolute;
+  left: 4rpx;
+  top: 5rpx;
+  right: -4rpx;
+  bottom: -5rpx;
+  z-index: 0;
+  border: 1rpx solid transparent;
+  border-radius: 26rpx;
+  background: none;
+  background-image: none;
+  box-shadow: none;
+  filter: none;
+  opacity: 0;
+}
+
+.dock-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  border-right-width: 1rpx;
+  border-bottom-width: 1rpx;
+  border-radius: 24rpx;
+  background: radial-gradient(
+    circle at 45% 35%,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.055) 42%,
+    rgba(0, 0, 0, 0.10) 100%
+  );
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.08);
+  filter: none;
+  opacity: 1;
 }
 
 .dock-copy {
   position: absolute;
   left: 148rpx;
   top: 34rpx;
+  z-index: 2;
   width: 278rpx;
-  text-shadow: 0 3rpx 14rpx rgba(51, 82, 124, 0.18);
 }
 
 .dock-name,
@@ -352,20 +453,22 @@ page {
   font-size: 29rpx;
   font-weight: 650;
   line-height: 1.25;
-  color: rgba(255, 255, 255, 0.98);
+  color: rgba(255, 255, 255, 0.94);
 }
 
 .dock-subtitle {
   margin-top: 8rpx;
   font-size: 20rpx;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.58);
 }
 
 .dock-confirm {
   position: absolute;
   top: 0;
   right: 0;
+  z-index: 3;
+  isolation: isolate;
   width: 170rpx;
   height: 154rpx;
   margin: 0;
@@ -373,19 +476,40 @@ page {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-left: 1rpx solid rgba(255, 255, 255, 0.58);
+  border: none;
   border-radius: 0 36rpx 36rpx 0;
   font-size: 26rpx;
   font-weight: 650;
   line-height: 1;
-  color: rgba(255, 255, 255, 0.96);
-  background: rgba(255, 255, 255, 0.16);
+  color: #000000;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  filter: none;
 }
 
 .dock-confirm::after {
   border: 0;
 }
 
+/* Flat mint CTA face — no glow lamp */
+.dock-confirm::before {
+  content: '';
+  position: absolute;
+  inset: 10rpx;
+  z-index: -1;
+  border: 1rpx solid rgba(255, 255, 255, 0.20);
+  border-right-width: 1rpx;
+  border-bottom-width: 1rpx;
+  border-radius: 28rpx;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%) bottom center / 66% 5rpx no-repeat,
+    rgba(0, 255, 185, 0.98);
+  box-shadow: none;
+  filter: none;
+  opacity: 1;
+}
+
 .dock-confirm:active {
-  background: rgba(255, 255, 255, 0.28);
+  opacity: 0.7;
 }
