@@ -18,7 +18,7 @@ The user selected a mixed light/dark system:
 - Daily utility screens use white backgrounds.
 - Green is reserved for action, selected, active, progress, and completion states.
 
-No gray color token, alternate green, blue, purple, pink, yellow, cream, or tinted neutral is allowed.
+No gray color token, alternate green, blue, purple, pink, yellow, cream, or tinted neutral is allowed. Glass depth is created only by alpha compositing black, white, and `#00FFB9`; this does not introduce a fourth palette color.
 
 ## Page Assignment
 
@@ -44,11 +44,20 @@ These screens use white surfaces, black content, and `#00FFB9` accents.
 ### Backgrounds and cards
 
 - Dark page background: solid black.
-- Dark cards and panels: black with white borders.
+- Dark cards and panels: translucent black or white glass over black, with white borders.
 - Light page background: solid white.
-- Light cards and panels: white with black borders.
+- Light cards and panels: translucent white glass over black/green/white background fields, with black borders.
 - Selected and primary-action surfaces: solid `#00FFB9` with black text/icons.
 - Decorative blue mist, lilac glow, warm cover gradients, and the blue role-selection ambient reference layer are removed from rendering.
+
+### Glass treatment on every page
+
+- Every page and modal uses the same transparent-glass language for its cards, panels, docks, sheets, and grouped controls.
+- Glass uses `backdrop-filter` / `-webkit-backdrop-filter`, a transparent surface made only from black or white, and a one-color black/white edge.
+- Green glass is reserved for selected or active surfaces; it is not a general neutral card fill.
+- Large background depth fields may use only black, white, or `#00FFB9` with transparency and blur.
+- No literal gray value is permitted. Apparent neutral depth may occur only as the optical result of transparent black/white layers.
+- Existing radii, card silhouettes, component dimensions, and layout remain unchanged; only fill, border, shadow, blur, and foreground colors change.
 
 ### Typography and hierarchy
 
@@ -76,7 +85,7 @@ These screens use white surfaces, black content, and `#00FFB9` accents.
 
 ## Implementation Boundary
 
-- Add one canonical color-token section to `app.wxss` and consume those values consistently where Mini Program WXSS inheritance permits.
+- Add one canonical color-token section to `app.wxss` and consume those values consistently where Mini Program WXSS inheritance permits, including shared glass alpha and blur tokens.
 - Replace hard-coded chromatic values across page and component WXSS/WXML/JSON files.
 - Do not edit `src/ui/roleCarousel.js` geometry constants.
 - Do not edit layout measurements, transforms, card dimensions, or spacing as part of this change.
@@ -93,6 +102,7 @@ These screens use white surfaces, black content, and `#00FFB9` accents.
 ## Success Criteria
 
 - Every visible live UI surface uses only black, white, and `#00FFB9` as intentional colors.
+- Every page retains a coherent transparent-glass treatment without introducing gray tokens.
 - No blue, purple, pink, yellow, cream, or explicit gray remains in rendered styles.
 - Green is visually meaningful and not used as a general background everywhere.
 - Text contrast remains readable: green always carries black foreground text/icons.
