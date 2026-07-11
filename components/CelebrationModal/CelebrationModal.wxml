@@ -1,0 +1,26 @@
+<view class="celebration-mask" catchtap="onCelebrationClose">
+  <view class="celebration-card glass-card-strong" catchtap="noop">
+    <view class="celebration-visual">
+      <view class="celebration-halo"></view>
+      <view class="celebration-ring ring-outer"></view>
+      <view class="celebration-ring ring-inner"></view>
+      <view class="celebration-orb">
+        <view class="celebration-orb-core"></view>
+      </view>
+      <view class="celebration-particle particle-1"></view>
+      <view class="celebration-particle particle-2"></view>
+      <view class="celebration-particle particle-3"></view>
+      <view class="celebration-particle particle-4"></view>
+    </view>
+
+    <view class="celebration-copy">
+      <text class="celebration-text">{{celebration.copy_text}}</text>
+      <text class="celebration-hint">{{celebration.achievement_hint}}</text>
+    </view>
+
+    <view class="celebration-actions">
+      <button class="primary-pill-button celebration-btn-primary" catchtap="onCelebrationClose">收下这次庆祝</button>
+      <button class="ghost-pill-button celebration-btn-ghost" catchtap="onCelebrationViewProgress">查看今日进度</button>
+    </view>
+  </view>
+</view>

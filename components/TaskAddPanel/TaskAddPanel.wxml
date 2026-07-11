@@ -1,0 +1,82 @@
+<view class="add-mask" catchtap="onCloseAdd">
+  <view class="add-immersive mist-page-bg" catchtap="noop">
+    <view class="add-close-btn" bindtap="onCloseAdd">×</view>
+
+    <view class="add-hero-zone">
+      <view class="add-hero-blob add-hero-blob-a"></view>
+      <view class="add-hero-blob add-hero-blob-b"></view>
+      <view class="add-hero-orb-wrap">
+        <view class="add-hero-ring"></view>
+        <view class="add-hero-orb">
+          <view class="add-hero-orb-core"></view>
+        </view>
+      </view>
+    </view>
+
+    <text class="add-page-title">点亮一件小事</text>
+
+    <view class="add-input-glass glass-card">
+      <input
+        class="add-input"
+        placeholder="写下一件想被点亮的小事"
+        placeholder-class="add-input-ph"
+        value="{{addForm.title}}"
+        bindinput="onAddTitleInput"
+        maxlength="32"
+      />
+    </view>
+
+    <view class="add-control-hub">
+      <picker
+        mode="selector"
+        range="{{addCategories}}"
+        value="{{addForm.categoryIndex}}"
+        bindchange="onAddCategoryChange"
+      >
+        <view class="add-control-item">
+          <text class="add-control-label">分类</text>
+          <text class="add-control-value">{{addCategories[addForm.categoryIndex]}}</text>
+        </view>
+      </picker>
+      <picker
+        mode="selector"
+        range="{{addDifficulties}}"
+        value="{{addForm.difficultyIndex}}"
+        bindchange="onAddDifficultyChange"
+      >
+        <view class="add-control-item">
+          <text class="add-control-label">难度</text>
+          <text class="add-control-value">{{addDifficulties[addForm.difficultyIndex]}}</text>
+        </view>
+      </picker>
+      <picker mode="date" value="{{addForm.due_date}}" bindchange="onAddDateChange">
+        <view class="add-control-item">
+          <text class="add-control-label">日期</text>
+          <text class="add-control-value">{{addForm.due_date}}</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="ai-entry-card" bindtap="onAISplit">
+      <text class="ai-entry-text">帮我拆小一点</text>
+    </view>
+
+    <view wx:if="{{showAISplit}}" class="ai-steps glass-card">
+      <text class="ai-hint-highlight">{{aiSplitHint}}</text>
+      <view
+        wx:for="{{aiSplitSteps}}"
+        wx:key="*this"
+        class="ai-step-card"
+        data-step="{{item}}"
+        bindtap="onPickAISplitStep"
+      >
+        <text class="ai-step-text">{{item}}</text>
+      </view>
+      <text class="ai-ignore" bindtap="onIgnoreAISplit">忽略，继续添加原任务</text>
+    </view>
+
+    <view class="add-bottom-hub">
+      <button class="add-main-btn" bindtap="onAddSubmit">点亮这件小事</button>
+    </view>
+  </view>
+</view>

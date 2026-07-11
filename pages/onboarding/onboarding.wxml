@@ -1,0 +1,31 @@
+<view class="safe-area-page mist-page-bg onboarding-page">
+  <view class="mist-blob mist-blob-a"></view>
+  <view class="mist-blob mist-blob-b"></view>
+  <view class="mist-blob mist-blob-accent"></view>
+
+  <view class="onboarding-stage">
+    <view class="hero-zone">
+      <view class="hero-shadow"></view>
+      <view class="hero-cover glass-card-strong">
+        <view class="hero-cover-glow"></view>
+        <view class="hero-cover-inner">
+          <view class="hero-cover-orb">
+            <view class="hero-cover-core"></view>
+            <view class="hero-cover-ring"></view>
+          </view>
+        </view>
+        <view class="hero-float-icon icon-note">♪</view>
+        <view class="hero-float-icon icon-spark">✦</view>
+      </view>
+    </view>
+
+    <text class="onboarding-slogan">每完成一件小事，都值得被庆祝</text>
+
+    <view class="intro-glass glass-card">
+      <text class="intro-line">这里不是催你完成更多任务的地方。</text>
+      <text class="intro-line">这里会认真庆祝你完成的每一件小事。</text>
+    </view>
+
+    <button class="onboarding-cta" bindtap="onStart">开始点亮</button>
+  </view>
+</view>

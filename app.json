@@ -1,0 +1,43 @@
+{
+  "pages": [
+    "pages/onboarding/onboarding",
+    "pages/select/select",
+    "pages/home/home",
+    "pages/achievements/achievements",
+    "pages/settings/settings"
+  ],
+  "window": {
+    "navigationBarTitleText": "",
+    "navigationBarBackgroundColor": "#EAF3FF",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#EAF3FF",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#8A9BB5",
+    "selectedColor": "#5A9AE8",
+    "backgroundColor": "#F8FBFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "assets/tab/home.png",
+        "selectedIconPath": "assets/tab/home_active.png"
+      },
+      {
+        "pagePath": "pages/achievements/achievements",
+        "text": "成就",
+        "iconPath": "assets/tab/achievements.png",
+        "selectedIconPath": "assets/tab/achievements_active.png"
+      },
+      {
+        "pagePath": "pages/settings/settings",
+        "text": "我",
+        "iconPath": "assets/tab/settings.png",
+        "selectedIconPath": "assets/tab/settings_active.png"
+      }
+    ]
+  },
+  "style": "v2"
+}

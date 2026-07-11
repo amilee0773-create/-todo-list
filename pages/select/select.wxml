@@ -1,0 +1,77 @@
+<view class="select-page">
+  <image
+    class="approved-ambient"
+    src="/assets/select/approved-reference.png"
+    mode="aspectFill"
+    aria-hidden="true"
+  ></image>
+  <view class="mist-field mist-field-a"></view>
+  <view class="mist-field mist-field-b"></view>
+  <view class="mist-field mist-field-c"></view>
+  <view class="mist-field mist-field-d"></view>
+
+  <view class="select-header" style="top: {{headerTop}}px;">
+    <text class="select-title">选择陪伴角色</text>
+    <view class="select-subtitle-row">
+      <view class="select-profile-icon">
+        <image class="select-profile-image" src="/assets/tab/settings.png" mode="aspectFit"></image>
+      </view>
+      <text class="select-subtitle">MBTI / 鼓励方式</text>
+    </view>
+  </view>
+
+  <view
+    class="carousel-stage {{isDragging ? 'is-dragging' : ''}}"
+    catchtouchstart="onCarouselTouchStart"
+    catchtouchmove="onCarouselTouchMove"
+    catchtouchend="onCarouselTouchEnd"
+    catchtouchcancel="onCarouselTouchCancel"
+  >
+    <view
+      wx:for="{{cards}}"
+      wx:key="role_id"
+      class="role-card-anchor {{item.isVisible ? '' : 'is-hidden'}}"
+      style="left: {{item.cx}}rpx; top: {{item.cy}}rpx; opacity: {{item.opacity}}; z-index: {{item.zIndex}};"
+      data-index="{{item.index}}"
+      bindtap="onCardTap"
+      aria-role="button"
+      aria-label="{{item.displayName}}，{{item.displaySubtitle}}"
+    >
+      <view
+        class="role-card {{item.isSelected ? 'is-selected' : ''}}"
+        style="left: -{{item.halfWidth}}rpx; top: -{{item.halfHeight}}rpx; width: {{item.width}}rpx; height: {{item.height}}rpx; transform: rotate({{item.rotation}}deg) scale({{item.scale}});"
+      >
+        <view class="role-copy">
+          <text class="role-name">{{item.displayName}}</text>
+          <text class="role-subtitle">{{item.displaySubtitle}}</text>
+        </view>
+        <view class="role-cover role-cover-{{item.coverTone}}" aria-hidden="true">
+          <view class="role-cover-light"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="position-meter" aria-hidden="true">
+    <view
+      wx:for="{{meterTicks}}"
+      wx:key="*this"
+      class="meter-tick {{index === 4 ? 'is-active' : ''}}"
+    ></view>
+  </view>
+
+  <view class="selection-dock" style="bottom: calc({{bottomInset}}px + 10rpx);">
+    <view class="dock-cover role-cover-{{selectedRole.coverTone}}" aria-hidden="true">
+      <view class="role-cover-light"></view>
+    </view>
+    <view class="dock-copy">
+      <text class="dock-name">{{selectedRole.displayName || '角色名称'}}</text>
+      <text class="dock-subtitle">{{selectedRole.mbti_type || 'MBTI'}} · {{selectedRole.displaySubtitle || '鼓励方式'}}</text>
+    </view>
+    <button
+      class="dock-confirm"
+      bindtap="onConfirmRole"
+      aria-label="确认选择{{selectedRole.displayName}}"
+    ></button>
+  </view>
+</view>

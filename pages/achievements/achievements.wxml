@@ -1,0 +1,82 @@
+<view class="screen">
+  <view class="blob"></view>
+
+  <view class="hero glass">
+    <text class="heroEyebrow">你已经做到的</text>
+    <view wx:if="{{show_completion_data}}" class="statGrid">
+      <view class="statCard tappable" bindtap="onTapTotalLit">
+        <text class="statLabel">累计点亮</text>
+        <view class="statNumRow">
+          <text class="statNum">{{lit_total}}</text>
+          <text class="statUnit">件小事</text>
+        </view>
+        <text class="statAction">查看 ›</text>
+      </view>
+      <view class="statCard tappable" bindtap="onTapTodayLit">
+        <text class="statLabel">今日已点亮</text>
+        <view class="statNumRow">
+          <text class="statNum">{{lit_today}}</text>
+          <text class="statUnit">件小事</text>
+        </view>
+        <text class="statAction">查看 ›</text>
+      </view>
+    </view>
+    <view wx:else class="dimNote">
+      <text>完成数据已隐藏。你依然可以安静地继续点亮。</text>
+    </view>
+  </view>
+
+  <view class="card glass tappable" bindtap="onTapHiddenAchievement">
+    <view class="cardHead">
+      <text class="cardTitle">隐藏成就</text>
+      <text class="cardAction">了解</text>
+    </view>
+    <text class="cardText">一些安静的里程碑会在这里出现。它们只属于你，不做展示、不做比较。</text>
+    <text class="cardFoot">点开看看</text>
+  </view>
+
+  <view class="card glass tappable" bindtap="onTapStreak">
+    <view class="cardHead">
+      <text class="cardTitle">连续记录</text>
+      <text class="cardAction">了解</text>
+    </view>
+    <text class="cardText">连续节奏占位：之后会轻轻记下你持续出现的日子，而不是催你打卡。</text>
+    <text class="cardFoot">点开看看</text>
+  </view>
+
+  <view class="card glass tappable" bindtap="onTapRestDay">
+    <view class="cardHead">
+      <text class="cardTitle">休息日保护</text>
+      <text class="cardAction">了解</text>
+    </view>
+    <text class="cardText">休息也是节奏的一部分。休息日保护尚未生效逻辑，入口先放在这里。</text>
+    <text class="cardFoot">点开看看</text>
+  </view>
+
+  <view class="card glass tappable" bindtap="onTapChillMode">
+    <view class="cardHead">
+      <text class="cardTitle">佛系模式</text>
+      <text class="cardAction">了解</text>
+    </view>
+    <text class="cardText">{{chill_mode ? '当前已开启佛系节奏提示（设置可开关）。更少打扰，保留你已经做到的部分。' : '想要更轻的节奏时，可在设置里开启佛系模式。此处仅为说明占位。'}}</text>
+    <text class="cardFoot">点开看看</text>
+  </view>
+
+  <view class="card glass tappable" bindtap="onTapWelcomeBack">
+    <view class="cardHead">
+      <text class="cardTitle">欢迎回来</text>
+      <text class="cardAction">了解</text>
+    </view>
+    <text class="cardText">如果你几天没来，这里不会责备你。它只会欢迎你回来，从一件小事重新开始。</text>
+    <text class="cardFoot">点开看看</text>
+  </view>
+
+  <view class="card glass tappable" bindtap="onTapNightClose">
+    <view class="cardHead">
+      <text class="cardTitle">深夜收尾</text>
+      <text class="cardAction">了解</text>
+    </view>
+    <text class="cardText">深夜完成任务时，系统会降低刺激感，不催促你继续，只提醒你可以温柔收尾。</text>
+    <text class="cardFoot">点开看看</text>
+  </view>
+</view>

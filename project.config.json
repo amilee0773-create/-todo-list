@@ -1,0 +1,41 @@
+{
+  "miniprogramRoot": ".",
+  "projectname": "情绪正反馈型ToDo小程序",
+  "description": "情绪正反馈型待办（MVP 骨架 v0.1.1）",
+  "appid": "wx1f6f8f2f97d16cfe",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhancePerformance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": false,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "enhance": false,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileHotReLoad": true,
+  "compileType": "miniprogram",
+  "simulatorPluginLibVersion": {},
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "editorSetting": {}
+}
