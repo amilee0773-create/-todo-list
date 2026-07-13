@@ -8,9 +8,30 @@ const {
   wrapIndex
 } = require('../../src/ui/roleCarousel')
 
-function shortRoleName(roleName) {
-  const match = /[（(]([^）)]+)[）)]/.exec(roleName || '')
-  return match ? match[1] : (roleName || '角色名称')
+const STORAGE_KEY = 'local_user'
+
+const ENCOURAGEMENT_STYLE_COLOR_GROUP = {
+  '冷静推进型': 'ice',
+  '温柔陪伴型': 'mist',
+  '稳定照顾型': 'azure',
+  '热闹夸夸型': 'sky'
+}
+
+const HOME_TAB_URL = '/pages/home/home'
+
+function saveEncouragementStyleOnly(encouragement_style) {
+  if (!encouragement_style) return
+
+  const user = userStore.getUser()
+  wx.setStorageSync(STORAGE_KEY, {
+    ...user,
+    encouragement_style,
+    mbti_type: '',
+    role_id: '',
+    role_name: '',
+    color_group: ENCOURAGEMENT_STYLE_COLOR_GROUP[encouragement_style] || 'sky',
+    updated_at: Date.now()
+  })
 }
 
 function roleViewModel(role) {
@@ -20,8 +41,8 @@ function roleViewModel(role) {
 
   return {
     ...role,
-    displayName: shortRoleName(role.role_name),
-    displaySubtitle: keywords || '一句短文案'
+    displayName: role.mbti_type || '',
+    displaySubtitle: keywords
   }
 }
 
@@ -30,6 +51,12 @@ Page({
     cards: [],
     selectedRole: null,
     isDragging: false,
+    selectMode: 'mbti',
+    styleSheetVisible: false,
+    styleSheetOpen: false,
+    encouragementStyles: [],
+    pendingEncouragementStyle: '',
+    selectedEncouragementStyle: '',
     headerTop: 54,
     bottomInset: 8,
     meterTicks: Array.from({ length: 9 }, (_, index) => index)
@@ -55,7 +82,10 @@ Page({
       headerTop: (windowInfo.statusBarHeight || 20) + 12,
       bottomInset: safeArea
         ? Math.max(windowInfo.windowHeight - safeArea.bottom, 8)
-        : 8
+        : 8,
+      encouragementStyles: userStore.getEncouragementStyles(),
+      selectedEncouragementStyle: profile.encouragement_style || '',
+      selectMode: profile.encouragement_style && !profile.mbti_type ? 'encouragement' : 'mbti'
     })
     this._renderPosition(initialIndex, true)
   },
@@ -117,6 +147,58 @@ Page({
     if (!role || !role.mbti_type) return
 
     userStore.setProfileFromMbti(role.mbti_type)
-    wx.switchTab({ url: '/pages/home/home' })
-  }
+    this._navigateToHome()
+  },
+
+  _navigateToHome() {
+    wx.switchTab({ url: HOME_TAB_URL })
+  },
+
+  onEncouragementEntryTap() {
+    this.setData({
+      styleSheetVisible: true,
+      styleSheetOpen: false,
+      pendingEncouragementStyle: ''
+    })
+    wx.nextTick(() => {
+      this.setData({ styleSheetOpen: true })
+    })
+  },
+
+  onStyleSheetClose() {
+    if (!this.data.styleSheetVisible) return
+
+    this.setData({ styleSheetOpen: false, pendingEncouragementStyle: '' })
+    setTimeout(() => {
+      if (!this.data.styleSheetOpen) {
+        this.setData({ styleSheetVisible: false })
+      }
+    }, 280)
+  },
+
+  onStyleOptionTap(event) {
+    const encouragement_style = event.currentTarget.dataset.style
+    if (!encouragement_style) return
+
+    this.setData({ pendingEncouragementStyle: encouragement_style })
+  },
+
+  onStyleSheetConfirm() {
+    const encouragement_style = this.data.pendingEncouragementStyle
+    if (!encouragement_style) return
+
+    saveEncouragementStyleOnly(encouragement_style)
+    this.setData({
+      selectMode: 'encouragement',
+      selectedEncouragementStyle: encouragement_style,
+      pendingEncouragementStyle: ''
+    })
+    this._navigateToHome()
+  },
+
+  onBackToMbtiTap() {
+    this.setData({ selectMode: 'mbti' })
+  },
+
+  noop() {}
 })

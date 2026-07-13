@@ -46,7 +46,10 @@ Page({
     const role = getRoleByMbti(profile.mbti_type) || null
     const today_ymd = taskStore.todayYMD()
 
-    if (!profile.mbti_type) {
+    const hasMbtiSelection = Boolean(profile.mbti_type)
+    const hasEncouragementSelection = Boolean(profile.encouragement_style)
+
+    if (!hasMbtiSelection && !hasEncouragementSelection) {
       wx.redirectTo({ url: '/pages/select/select' })
       return
     }

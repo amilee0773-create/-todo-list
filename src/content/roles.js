@@ -13,8 +13,8 @@ const ROLES = [
     tone_return: '回到节奏里：从最小可交付开始。',
     forbidden_tone: ['情绪绑架', '泛泛鸡汤', '空洞夸赞'],
     sample_copy: '你不是拖延，你是在等待更好的启动。',
-    borderColor: 'rgba(160, 150, 230, 0.38)',
-    bgColor: 'rgba(228, 224, 255, 0.52)'
+    borderColor: 'rgba(0, 255, 185, 0.38)',
+    bgColor: 'rgba(0, 0, 0, 0.52)'
   },
   {
     role_id: 'role_enfj_green',
@@ -28,8 +28,8 @@ const ROLES = [
     tone_return: '欢迎回来，我们从今天最舒服的那一步开始。',
     forbidden_tone: ['命令', '比较', '羞辱', '打击式否定'],
     sample_copy: '不是靠逼自己，是靠真的喜欢这件事。',
-    borderColor: 'rgba(130, 200, 185, 0.35)',
-    bgColor: 'rgba(220, 248, 238, 0.50)'
+    borderColor: 'rgba(0, 255, 185, 0.35)',
+    bgColor: 'rgba(0, 0, 0, 0.50)'
   },
   {
     role_id: 'role_infj_mist',
@@ -43,8 +43,8 @@ const ROLES = [
     tone_return: '不需要追赶过去：我们只把下一步放好。',
     forbidden_tone: ['催促', '嘲讽', '强硬', '否定感受'],
     sample_copy: '你在把复杂的心安放进可执行的地方。',
-    borderColor: 'rgba(140, 195, 190, 0.32)',
-    bgColor: 'rgba(215, 245, 240, 0.48)'
+    borderColor: 'rgba(0, 255, 185, 0.32)',
+    bgColor: 'rgba(0, 0, 0, 0.48)'
   },
   {
     role_id: 'role_infp_moon',
@@ -58,8 +58,8 @@ const ROLES = [
     tone_return: '没关系，我们从一件最轻的开始。',
     forbidden_tone: ['命令', '嘲讽', '强硬', '否定感受'],
     sample_copy: '完成不是硬扛，是温柔地继续。',
-    borderColor: 'rgba(150, 200, 195, 0.30)',
-    bgColor: 'rgba(225, 250, 245, 0.50)'
+    borderColor: 'rgba(0, 255, 185, 0.30)',
+    bgColor: 'rgba(0, 0, 0, 0.50)'
   },
   {
     role_id: 'role_esfj_blue',
@@ -73,8 +73,8 @@ const ROLES = [
     tone_return: '回来就好，我们一起把节奏重新接起来。',
     forbidden_tone: ['指责', '比较', '羞辱', '夺取能量的语气'],
     sample_copy: '做完就休息，你的付出很被珍惜。',
-    borderColor: 'rgba(140, 185, 235, 0.34)',
-    bgColor: 'rgba(225, 240, 255, 0.55)'
+    borderColor: 'rgba(0, 255, 185, 0.34)',
+    bgColor: 'rgba(0, 0, 0, 0.55)'
   },
   {
     role_id: 'role_esfp_yellow',
@@ -88,8 +88,8 @@ const ROLES = [
     tone_return: '欢迎回来，我们从一件能立刻开心的事开始。',
     forbidden_tone: ['催促', '逼迫', '排名', '嘲讽'],
     sample_copy: '今天的小完成，也值得被热闹地拥抱。',
-    borderColor: 'rgba(240, 200, 150, 0.35)',
-    bgColor: 'rgba(255, 245, 228, 0.58)'
+    borderColor: 'rgba(0, 255, 185, 0.35)',
+    bgColor: 'rgba(0, 0, 0, 0.58)'
   }
 ]
 
@@ -105,4 +105,3 @@ module.exports = {
   getRolesMock,
   getRoleByMbti
 }
-

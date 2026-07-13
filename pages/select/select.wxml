@@ -13,7 +13,26 @@
       <view class="select-profile-icon">
         <image class="select-profile-image" src="/assets/tab/settings.png" mode="aspectFit"></image>
       </view>
-      <text class="select-subtitle">MBTI / 鼓励方式</text>
+      <view
+        wx:if="{{selectMode === 'mbti'}}"
+        class="select-style-entry"
+        bindtap="onEncouragementEntryTap"
+        hover-class="none"
+        aria-role="button"
+        aria-label="不知道 MBTI？按鼓励风格选"
+      >
+        <text class="select-style-entry-text select-style-entry-text--mint">不知道 MBTI？按鼓励风格选 →</text>
+      </view>
+      <view
+        wx:else
+        class="select-style-entry"
+        bindtap="onBackToMbtiTap"
+        hover-class="none"
+        aria-role="button"
+        aria-label="返回 MBTI 选择"
+      >
+        <text class="select-style-entry-text">← 返回 MBTI 选择</text>
+      </view>
     </view>
   </view>
 
@@ -56,10 +75,10 @@
   </view>
 
   <view class="selection-dock" style="bottom: calc({{bottomInset}}px + 10rpx);">
-    <view class="dock-cover" aria-hidden="true"></view>
-    <view class="dock-copy">
-      <text class="dock-name">你正在选择陪伴角色</text>
-      <text class="dock-subtitle">找到最适合你的陪伴方式</text>
+    <view class="dock-text-zone">
+      <view class="dock-copy">
+        <text class="dock-name">{{selectedRole.displayName}}</text>
+      </view>
     </view>
     <button
       class="dock-confirm"
@@ -67,5 +86,41 @@
       hover-class="none"
       aria-label="确认选择{{selectedRole.displayName}}"
     >确认选择</button>
+  </view>
+
+  <view
+    wx:if="{{styleSheetVisible}}"
+    class="style-sheet {{styleSheetOpen ? 'is-open' : ''}}"
+    catchtouchmove="noop"
+  >
+    <view
+      class="style-sheet-mask"
+      bindtap="onStyleSheetClose"
+      aria-hidden="true"
+    ></view>
+    <view class="style-sheet-panel">
+      <view
+        wx:for="{{encouragementStyles}}"
+        wx:key="*this"
+        class="style-sheet-option {{pendingEncouragementStyle === item ? 'is-selected' : ''}}"
+        bindtap="onStyleOptionTap"
+        data-style="{{item}}"
+        hover-class="style-sheet-option--pressed"
+        aria-role="button"
+        aria-label="{{item}}"
+      >
+        <text class="style-sheet-option-text">{{item}}</text>
+      </view>
+      <view class="style-sheet-divider" aria-hidden="true"></view>
+      <view
+        class="style-sheet-confirm {{pendingEncouragementStyle ? 'is-ready' : 'is-disabled'}}"
+        bindtap="onStyleSheetConfirm"
+        hover-class="{{pendingEncouragementStyle ? 'style-sheet-confirm--pressed' : 'none'}}"
+        aria-role="button"
+        aria-label="确认选择"
+      >
+        <text class="style-sheet-confirm-text">确认选择</text>
+      </view>
+    </view>
   </view>
 </view>
