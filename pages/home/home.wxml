@@ -1,11 +1,15 @@
 <view class="safe-area-page mist-page-bg home-page theme-{{theme_color_group}}">
-  <view class="mist-blob mist-blob-a"></view>
-  <view class="mist-blob mist-blob-b"></view>
-  <view class="mist-blob mist-blob-accent"></view>
+  <image
+    class="home-page-bg"
+    src="/assets/backgrounds/select-cliff-coast.jpg"
+    mode="aspectFill"
+    aria-hidden="true"
+  ></image>
+  <view class="home-page-mask" aria-hidden="true"></view>
 
   <view class="home-content">
     <view class="companion-hero glass-card-strong">
-      <view class="hero-glow"></view>
+      <view class="home-hero-character" aria-hidden="true"></view>
       <view class="hero-inner">
         <view class="hero-left">
           <text class="hero-lit-label">今日已点亮</text>
@@ -26,52 +30,66 @@
       <text class="task-section-label">今日待办</text>
 
       <view wx:if="{{pending_tasks.length === 0}}" class="empty-stage glass-card">
-        <view class="empty-glow"></view>
         <text class="empty-title">今天的清单很轻。</text>
         <text class="empty-text">要不要先添加一件最小的小事？</text>
       </view>
 
-      <view wx:else class="task-list">
+      <view wx:else class="task-list" bindtap="onCloseSwipe">
         <view
           wx:for="{{pending_tasks}}"
           wx:key="task_id"
-          class="task-card glass-card"
+          class="task-swipe-wrap"
+          catchtap="noop"
         >
-          <view class="task-row">
-            <view class="task-info">
-              <view class="task-tags">
-                <text class="mist-pill task-tag">{{item.category}}</text>
-                <text class="mist-pill task-tag task-diff-pill">{{item.difficulty}}</text>
-              </view>
-              <text class="task-title">{{item.title}}</text>
-            </view>
-            <view class="task-actions">
-              <button
-                class="task-done-btn"
-                data-tid="{{item.task_id}}"
-                bindtap="onToggleDone"
-              >完成</button>
-              <text
-                class="task-remove"
-                data-tid="{{item.task_id}}"
-                bindtap="onDeleteTask"
-              >移除</text>
-            </view>
+          <view class="task-swipe-delete" aria-hidden="{{openSwipeTaskId !== item.task_id && swipeActiveTaskId !== item.task_id}}">
+            <view
+              class="task-swipe-delete-btn"
+              data-tid="{{item.task_id}}"
+              catchtap="onDeleteTask"
+            >移除</view>
           </view>
+          <view
+            class="task-card glass-card task-swipe-body {{swipeActiveTaskId === item.task_id ? 'is-swiping' : ''}}"
+            style="transform: translateX({{swipeActiveTaskId === item.task_id ? swipeOffsetPx : (openSwipeTaskId === item.task_id ? swipeOpenPx : 0)}}px);"
+            data-tid="{{item.task_id}}"
+            bindtouchstart="onTaskSwipeStart"
+            bindtouchmove="onTaskSwipeMove"
+            bindtouchend="onTaskSwipeEnd"
+            bindtouchcancel="onTaskSwipeEnd"
+          >
+            <view class="task-row">
+              <view class="task-info">
+                <view class="task-tags">
+                  <text class="mist-pill task-tag">{{item.category}}</text>
+                  <text class="mist-pill task-tag task-diff-pill">{{item.difficulty}}</text>
+                </view>
+                <text class="task-title">{{item.title}}</text>
+              </view>
+              <view class="task-actions">
+                <button
+                  class="task-done-btn"
+                  data-tid="{{item.task_id}}"
+                  catchtap="onToggleDone"
+                >
+                  <text class="task-done-check">✓</text>
+                </button>
+              </view>
+            </view>
 
-          <view wx:if="{{item.is_overdue}}" class="migrate-strip">
-            <text class="migrate-hint">这件小事可以换个时间继续。</text>
-            <view class="migrate-btns">
-              <button
-                class="migrate-btn"
-                data-tid="{{item.task_id}}"
-                bindtap="onMigrateToday"
-              >移到今天</button>
-              <button
-                class="migrate-btn"
-                data-tid="{{item.task_id}}"
-                bindtap="onMigrateTomorrow"
-              >移到明天</button>
+            <view wx:if="{{item.is_overdue}}" class="migrate-strip">
+              <text class="migrate-hint">这件小事可以换个时间继续。</text>
+              <view class="migrate-btns">
+                <button
+                  class="migrate-btn"
+                  data-tid="{{item.task_id}}"
+                  bindtap="onMigrateToday"
+                >移到今天</button>
+                <button
+                  class="migrate-btn"
+                  data-tid="{{item.task_id}}"
+                  bindtap="onMigrateTomorrow"
+                >移到明天</button>
+              </view>
             </view>
           </view>
         </view>
@@ -84,7 +102,7 @@
   </view>
 
   <view class="fab-wrap" wx:if="{{!showAddPanel && !showCelebration}}">
-    <button class="glass-fab" bindtap="onOpenAdd">➕ to do</button>
+    <button class="glass-fab" bindtap="onOpenAdd">➕ TO DO</button>
   </view>
 
   <view wx:if="{{showAddPanel}}">

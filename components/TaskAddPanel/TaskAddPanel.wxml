@@ -1,82 +1,132 @@
 <view class="add-mask" catchtap="onCloseAdd">
-  <view class="add-immersive mist-page-bg" catchtap="noop">
-    <view class="add-close-btn" bindtap="onCloseAdd">×</view>
+  <view class="add-modal-card" catchtap="noop">
 
-    <view class="add-hero-zone">
-      <view class="add-hero-blob add-hero-blob-a"></view>
-      <view class="add-hero-blob add-hero-blob-b"></view>
-      <view class="add-hero-orb-wrap">
-        <view class="add-hero-ring"></view>
-        <view class="add-hero-orb">
-          <view class="add-hero-orb-core"></view>
-        </view>
+    <view class="add-modal-static" catchtouchmove="noop">
+      <text class="add-page-title">点亮一件小事</text>
+
+      <view class="add-input-glass">
+        <input
+          class="add-input"
+          placeholder="写下一件想被点亮的小事"
+          placeholder-class="add-input-ph"
+          value="{{addForm.title}}"
+          bindinput="onAddTitleInput"
+          maxlength="32"
+        />
       </view>
-    </view>
 
-    <text class="add-page-title">点亮一件小事</text>
-
-    <view class="add-input-glass glass-card">
-      <input
-        class="add-input"
-        placeholder="写下一件想被点亮的小事"
-        placeholder-class="add-input-ph"
-        value="{{addForm.title}}"
-        bindinput="onAddTitleInput"
-        maxlength="32"
-      />
-    </view>
-
-    <view class="add-control-hub">
-      <picker
-        mode="selector"
-        range="{{addCategories}}"
-        value="{{addForm.categoryIndex}}"
-        bindchange="onAddCategoryChange"
-      >
-        <view class="add-control-item">
+      <view class="add-control-hub">
+        <view
+          class="add-control-item {{showAddPicker && addPickerType === 'category' ? 'is-picking' : ''}}"
+          data-type="category"
+          catchtap="onOpenAddPicker"
+        >
           <text class="add-control-label">分类</text>
           <text class="add-control-value">{{addCategories[addForm.categoryIndex]}}</text>
         </view>
-      </picker>
-      <picker
-        mode="selector"
-        range="{{addDifficulties}}"
-        value="{{addForm.difficultyIndex}}"
-        bindchange="onAddDifficultyChange"
-      >
-        <view class="add-control-item">
+        <view
+          class="add-control-item {{showAddPicker && addPickerType === 'difficulty' ? 'is-picking' : ''}}"
+          data-type="difficulty"
+          catchtap="onOpenAddPicker"
+        >
           <text class="add-control-label">难度</text>
           <text class="add-control-value">{{addDifficulties[addForm.difficultyIndex]}}</text>
         </view>
-      </picker>
-      <picker mode="date" value="{{addForm.due_date}}" bindchange="onAddDateChange">
-        <view class="add-control-item">
+        <view
+          class="add-control-item {{showAddPicker && addPickerType === 'date' ? 'is-picking' : ''}}"
+          data-type="date"
+          catchtap="onOpenAddPicker"
+        >
           <text class="add-control-label">日期</text>
           <text class="add-control-value">{{addForm.due_date}}</text>
         </view>
-      </picker>
-    </view>
-
-    <view class="ai-entry-card" bindtap="onAISplit">
-      <text class="ai-entry-text">帮我拆小一点</text>
-    </view>
-
-    <view wx:if="{{showAISplit}}" class="ai-steps glass-card">
-      <text class="ai-hint-highlight">{{aiSplitHint}}</text>
-      <view
-        wx:for="{{aiSplitSteps}}"
-        wx:key="*this"
-        class="ai-step-card"
-        data-step="{{item}}"
-        bindtap="onPickAISplitStep"
-      >
-        <text class="ai-step-text">{{item}}</text>
       </view>
-      <text class="ai-ignore" bindtap="onIgnoreAISplit">忽略，继续添加原任务</text>
+
+      <view wx:if="{{!showAddPicker}}" class="ai-entry-wrap">
+        <view class="ai-entry-card" bindtap="onAISplit">
+          <text class="ai-entry-text">帮我拆小一点</text>
+        </view>
+      </view>
+
+      <view wx:if="{{!showAddPicker && showAISplit}}" class="ai-steps">
+        <text class="ai-hint-highlight">{{aiSplitHint}}</text>
+        <view
+          wx:for="{{aiSplitSteps}}"
+          wx:key="*this"
+          class="ai-step-card"
+          data-step="{{item}}"
+          bindtap="onPickAISplitStep"
+        >
+          <text class="ai-step-text">{{item}}</text>
+        </view>
+        <text class="ai-ignore" bindtap="onIgnoreAISplit">忽略，继续添加原任务</text>
+      </view>
+
+      <view wx:if="{{!showAddPicker}}" class="add-bottom-hub">
+        <button class="add-main-btn" bindtap="onAddSubmit">点亮</button>
+      </view>
     </view>
 
-    <view class="add-bottom-hub">
-      <button class="add-main-btn" bindtap="onAddSubmit">点亮这件小事</button>
+    <view wx:if="{{showAddPicker}}" class="add-picker-cabin">
+      <view class="add-picker-toolbar">
+        <text class="add-picker-cancel" catchtap="onCancelAddPicker">取消</text>
+        <text class="add-picker-confirm" catchtap="onConfirmAddPicker">确定</text>
+      </view>
+      <view class="add-picker-divider"></view>
+      <view class="add-picker-body">
+        <picker-view
+          class="add-picker-view"
+          value="{{addPickerValue}}"
+          indicator-class="add-picker-indicator-none"
+          indicator-style="height: 72rpx; background: transparent; border: none; border-width: 0; border-top: none; border-bottom: none; border-color: transparent; box-shadow: none;"
+          mask-class="add-picker-mask-soft"
+          mask-style="background: linear-gradient(180deg, rgba(8,11,10,0.52) 0%, rgba(8,11,10,0) 48%), linear-gradient(0deg, rgba(8,11,10,0.52) 0%, rgba(8,11,10,0) 48%);"
+          bindchange="onAddPickerViewChange"
+          bindpickend="onAddPickerPickEnd"
+        >
+          <block wx:if="{{addPickerType === 'category'}}">
+            <picker-view-column>
+              <view
+                wx:for="{{addCategories}}"
+                wx:key="*this"
+                class="add-picker-item {{addPickerHighlight[0] == index ? 'is-selected' : ''}}"
+              >{{item}}</view>
+            </picker-view-column>
+          </block>
+          <block wx:elif="{{addPickerType === 'difficulty'}}">
+            <picker-view-column>
+              <view
+                wx:for="{{addDifficulties}}"
+                wx:key="*this"
+                class="add-picker-item {{addPickerHighlight[0] == index ? 'is-selected' : ''}}"
+              >{{item}}</view>
+            </picker-view-column>
+          </block>
+          <block wx:else>
+            <picker-view-column>
+              <view
+                wx:for="{{addPickerYears}}"
+                wx:key="*this"
+                class="add-picker-item {{addPickerHighlight[0] == index ? 'is-selected' : ''}}"
+              >{{item}}年</view>
+            </picker-view-column>
+            <picker-view-column>
+              <view
+                wx:for="{{addPickerMonths}}"
+                wx:key="*this"
+                class="add-picker-item {{addPickerHighlight[1] == index ? 'is-selected' : ''}}"
+              >{{item}}月</view>
+            </picker-view-column>
+            <picker-view-column>
+              <view
+                wx:for="{{addPickerDays}}"
+                wx:key="*this"
+                class="add-picker-item {{addPickerHighlight[2] == index ? 'is-selected' : ''}}"
+              >{{item}}日</view>
+            </picker-view-column>
+          </block>
+        </picker-view>
+      </view>
     </view>
   </view>
 </view>

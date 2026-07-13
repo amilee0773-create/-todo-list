@@ -1,0 +1,27 @@
+<view class="tab-bar">
+  <view class="tab-bar-surface" aria-hidden="true"></view>
+  <view class="tab-bar-row">
+    <view
+      wx:for="{{list}}"
+      wx:key="pagePath"
+      class="tab-bar-item"
+      data-path="{{item.pagePath}}"
+      data-index="{{index}}"
+      bindtap="switchTab"
+      aria-role="button"
+      aria-label="{{item.text}}"
+    >
+      <view class="tab-item-inner {{selected === index ? 'is-selected' : ''}}">
+        <image
+          class="tab-icon"
+          src="{{selected === index ? item.selectedIconPath : item.iconPath}}"
+          mode="aspectFit"
+        ></image>
+        <text
+          class="tab-text"
+          style="color: {{selected === index ? selectedColor : color}};"
+        >{{item.text}}</text>
+      </view>
+    </view>
+  </view>
+</view>

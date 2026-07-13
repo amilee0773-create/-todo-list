@@ -64,10 +64,30 @@ function pickAnimation({ scene, intensity, theme_color_group }) {
 }
 
 function makeAchievementHint(scene, litToday) {
-  if (scene === 'night') return '深夜完成也算数：谢谢你没有放弃自己。'
-  if (scene === 'hard') return '困难任务已点亮：你真的有力量。'
+  if (scene === 'night') return '深夜完成也算数。'
+  if (scene === 'hard') return '困难任务已点亮。'
   if (scene === 'first') return '今天的第一盏灯亮了。'
   return litToday >= 3 ? '今天已经点亮好几件小事了。' : '小事被完成，就会慢慢变成底气。'
+}
+
+function splitCopyEmphasis(copy_text) {
+  const keys = ['真的很棒', '你真的有力量']
+  const text = copy_text || ''
+  for (let i = 0; i < keys.length; i += 1) {
+    const key = keys[i]
+    const idx = text.indexOf(key)
+    if (idx < 0) continue
+    return {
+      copy_before: text.slice(0, idx),
+      copy_emphasis: key,
+      copy_after: text.slice(idx + key.length)
+    }
+  }
+  return {
+    copy_before: text,
+    copy_emphasis: '',
+    copy_after: ''
+  }
 }
 
 function makeRoleActionIdPlaceholder(scene) {
@@ -91,13 +111,19 @@ function generateFinishFeedback({ completedTask }) {
 
   const today = taskStore.todayYMD()
   const litToday = taskStore.countCompletedOnDay(today)
+  const copy_text = pickedCopy ? pickedCopy.copy_text : '完成了，就值得被认真庆祝。'
+  const achievement_hint = makeAchievementHint(scene, litToday)
+  const emphasis = splitCopyEmphasis(copy_text)
 
   return {
     animation_id: pickedAnim ? pickedAnim.animation_id : 'a_placeholder',
     role_action_id: makeRoleActionIdPlaceholder(scene),
     copy_id: pickedCopy ? pickedCopy.copy_id : 'c_placeholder',
-    copy_text: pickedCopy ? pickedCopy.copy_text : '完成了，就值得被认真庆祝。',
-    achievement_hint: makeAchievementHint(scene, litToday),
+    copy_text,
+    copy_before: emphasis.copy_before,
+    copy_emphasis: emphasis.copy_emphasis,
+    copy_after: emphasis.copy_after,
+    achievement_hint,
     button_texts: ['收下这次庆祝', '查看今日进度'],
     role_name,
     theme_color_group

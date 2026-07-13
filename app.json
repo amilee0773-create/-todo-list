@@ -8,16 +8,17 @@
   ],
   "window": {
     "navigationBarTitleText": "",
-    "navigationBarBackgroundColor": "#EAF3FF",
+    "navigationBarBackgroundColor": "#FFFFFF",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#EAF3FF",
+    "backgroundColor": "#FFFFFF",
     "backgroundTextStyle": "light"
   },
   "tabBar": {
-    "color": "#8A9BB5",
-    "selectedColor": "#5A9AE8",
-    "backgroundColor": "#F8FBFF",
-    "borderStyle": "white",
+    "custom": true,
+    "color": "rgba(255, 255, 255, 0.58)",
+    "selectedColor": "#00FFB9",
+    "backgroundColor": "#000000",
+    "borderStyle": "black",
     "list": [
       {
         "pagePath": "pages/home/home",
