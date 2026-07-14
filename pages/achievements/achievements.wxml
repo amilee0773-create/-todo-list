@@ -2,33 +2,44 @@
 
   <!-- 第一层：累计完成主卡 -->
   <view class="hero">
-    <view class="heroTop">
-      <text class="heroEyebrow">你已经做到的</text>
-      <view
-        wx:if="{{show_completion_data}}"
-        class="todayPill tappable"
-        bindtap="onTapTodayLit"
-      >
-        <text class="todayPillText">今天 +{{lit_today}}</text>
+    <view wx:if="{{show_completion_data}}" class="heroBody">
+      <view class="heroLeft">
+        <view class="heroLeftRow heroLeftRowTop">
+          <text class="heroEyebrow">你已经做到的</text>
+        </view>
+        <view class="heroLeftRow heroLeftRowMid">
+          <text class="heroNum">{{lit_total}}</text>
+        </view>
+        <view class="heroLeftRow heroLeftRowBot">
+          <text class="heroCaption">件小事被认真保存</text>
+        </view>
+      </view>
+      <view class="heroRight">
+        <view class="todayPill tappable" bindtap="onTapTodayLit">
+          <text class="todayPillText">TODAY · {{lit_today}}</text>
+        </view>
+        <text class="heroAction tappable" bindtap="onTapTotalLit">VIEW FULL LIST ›</text>
       </view>
     </view>
-
-    <view wx:if="{{show_completion_data}}" class="heroMain">
-      <text class="heroNum">{{lit_total}}</text>
-      <text class="heroCaption">件小事被认真保存</text>
-      <text class="heroAction tappable" bindtap="onTapTotalLit">查看全部记录 ›</text>
-    </view>
-    <view wx:else class="dimNote">
-      <text>完成数据已隐藏。你依然可以安静地继续点亮。</text>
+    <view wx:else class="heroHidden">
+      <text class="heroEyebrow">你已经做到的</text>
+      <view class="dimNote">
+        <text>完成数据已隐藏。你依然可以安静地继续点亮。</text>
+      </view>
     </view>
   </view>
 
   <!-- 第二层：连续记录重点卡 -->
   <view class="focusCard">
-    <view class="focusHead">
-      <text class="focusTitle">连续记录</text>
+    <view class="focusBody">
+      <view class="focusMain">
+        <text class="focusTitle">连续点亮</text>
+        <text class="focusText">{{streakMessage}}</text>
+      </view>
+      <view class="focusStreakWrap">
+        <text class="focusStreak {{streakDays > 0 ? 'is-count' : 'is-soft'}}">{{streakDisplay}}</text>
+      </view>
     </view>
-    <text class="focusText">连续节奏占位：之后会轻轻记下你持续出现的日子，而不是催你打卡。</text>
   </view>
 
   <!-- 第三层：四个轻量成就 2×2 -->

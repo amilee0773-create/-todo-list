@@ -31,11 +31,29 @@ function showLitListModal(title, content) {
   })
 }
 
-/**
- * 对齐 settings（原生导航）的胶囊下主卡起点：
- * 原生导航内容区约从「胶囊底 + (胶囊 top − 状态栏)」开始，再加 settings 的 22rpx。
- * achievements 为 custom 导航，用胶囊几何复现同一视觉间距，不改 settings。
- */
+function buildStreakView(streakDays) {
+  const days = Math.max(0, Number(streakDays) || 0)
+  if (days <= 0) {
+    return {
+      streakDays: 0,
+      streakDisplay: '从今天开始',
+      streakMessage: '今天也可以成为新的开始'
+    }
+  }
+  if (days === 1) {
+    return {
+      streakDays: 1,
+      streakDisplay: '1 天',
+      streakMessage: '这一天，已经被认真记住'
+    }
+  }
+  return {
+    streakDays: days,
+    streakDisplay: `${days} 天`,
+    streakMessage: `你已经连续 ${days} 天回来点亮小事`
+  }
+}
+
 function resolveContentTopPx() {
   const windowInfo = typeof wx.getWindowInfo === 'function'
     ? wx.getWindowInfo()
@@ -61,7 +79,10 @@ Page({
     lit_today: 0,
     show_completion_data: true,
     chill_mode: false,
-    contentTopPx: 88
+    contentTopPx: 88,
+    streakDays: 0,
+    streakDisplay: '从今天开始',
+    streakMessage: '今天也可以成为新的开始'
   },
 
   onLoad() {
@@ -70,7 +91,7 @@ Page({
 
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 1 })
+      this.getTabBar().setData({ selected: 0 })
     }
     this.refreshAll()
   },
@@ -84,18 +105,21 @@ Page({
 
     const today_ymd = taskStore.todayYMD()
     const settings = profile.settings || userStore.getSettings()
+    const streakView = buildStreakView(taskStore.getCurrentLitStreakDays())
 
     this.setData({
       lit_total: taskStore.countCompletedTotal(),
       lit_today: taskStore.countCompletedOnDay(today_ymd),
       show_completion_data: settings.show_completion_data !== false,
-      chill_mode: !!settings.chill_mode
+      chill_mode: !!settings.chill_mode,
+      streakDays: streakView.streakDays,
+      streakDisplay: streakView.streakDisplay,
+      streakMessage: streakView.streakMessage
     })
   },
 
   onTapTotalLit() {
-    const tasks = taskStore.listCompletedTotal()
-    showLitListModal('累计点亮记录', buildCompletedListContent(tasks))
+    wx.navigateTo({ url: '/pages/lit-records/lit-records' })
   },
 
   onTapTodayLit() {

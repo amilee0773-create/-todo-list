@@ -4,6 +4,7 @@
     "pages/select/select",
     "pages/home/home",
     "pages/achievements/achievements",
+    "pages/lit-records/lit-records",
     "pages/settings/settings"
   ],
   "window": {
@@ -21,16 +22,16 @@
     "borderStyle": "black",
     "list": [
       {
-        "pagePath": "pages/home/home",
-        "text": "首页",
-        "iconPath": "assets/tab/home.png",
-        "selectedIconPath": "assets/tab/home_active.png"
-      },
-      {
         "pagePath": "pages/achievements/achievements",
         "text": "成就",
         "iconPath": "assets/tab/achievements.png",
         "selectedIconPath": "assets/tab/achievements_active.png"
+      },
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "assets/tab/home.png",
+        "selectedIconPath": "assets/tab/home_active.png"
       },
       {
         "pagePath": "pages/settings/settings",

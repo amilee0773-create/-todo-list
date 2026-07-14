@@ -52,6 +52,53 @@ function isSameDay(ts, ymd) {
   return formatDateYMD(new Date(ts)) === ymd
 }
 
+function shiftLocalYMD(ymd, deltaDays) {
+  const parts = String(ymd || '').split('-')
+  if (parts.length !== 3) return ''
+  const y = Number(parts[0])
+  const m = Number(parts[1])
+  const d = Number(parts[2])
+  if (!y || !m || !d) return ''
+  const date = new Date(y, m - 1, d)
+  date.setDate(date.getDate() + deltaDays)
+  return formatDateYMD(date)
+}
+
+function collectLitDaySet(tasks) {
+  const days = new Set()
+  const today = todayYMD()
+  ;(tasks || []).forEach((t) => {
+    if (!t || t.status !== 'completed') return
+    const ts = t.completed_at
+    if (!ts || typeof ts !== 'number' || ts <= 0) return
+    const date = new Date(ts)
+    if (Number.isNaN(date.getTime())) return
+    const ymd = formatDateYMD(date)
+    if (!ymd || ymd > today) return
+    days.add(ymd)
+  })
+  return days
+}
+
+function getCurrentLitStreakDaysFromTasks(tasks) {
+  const litDays = collectLitDaySet(tasks)
+  if (litDays.size === 0) return 0
+
+  const today = todayYMD()
+  const yesterday = shiftLocalYMD(today, -1)
+  let cursor = ''
+  if (litDays.has(today)) cursor = today
+  else if (yesterday && litDays.has(yesterday)) cursor = yesterday
+  else return 0
+
+  let streak = 0
+  while (cursor && litDays.has(cursor)) {
+    streak += 1
+    cursor = shiftLocalYMD(cursor, -1)
+  }
+  return streak
+}
+
 const taskStore = {
   formatDateYMD,
   todayYMD,
@@ -134,6 +181,10 @@ const taskStore = {
   deleteTask(task_id) {
     if (!task_id) return false
     const s = ensureState()
+    const target = s.tasks.find(t => t.task_id === task_id)
+    if (!target) return false
+    if (target.status === 'completed') return false
+
     const nextTasks = s.tasks.filter(t => t.task_id !== task_id)
     if (nextTasks.length === s.tasks.length) return false
     writeStorage({ ...s, tasks: nextTasks, updated_at: nowTs() })
@@ -176,6 +227,10 @@ const taskStore = {
     return s.tasks
       .filter(t => t.status === 'completed')
       .sort((a, b) => (b.completed_at || 0) - (a.completed_at || 0))
+  },
+
+  getCurrentLitStreakDays() {
+    return getCurrentLitStreakDaysFromTasks(ensureState().tasks)
   },
 
   isFirstCompletionTodayBefore(tsNow) {

@@ -13,12 +13,11 @@
       <view class="hero-inner">
         <view class="hero-left">
           <text class="hero-lit-label">今日已点亮</text>
-          <text class="hero-role-name">{{role_name}}</text>
           <text class="hero-role-line">{{role_line}}</text>
         </view>
         <view class="hero-lit-pill" wx:if="{{show_completion_data}}">
           <text class="hero-lit-num">{{lit_count}}</text>
-          <text class="hero-lit-unit">件小事</text>
+          <text class="hero-lit-unit">DONE</text>
         </view>
         <view class="hero-lit-pill hero-lit-pill-dim" wx:else>
           <text class="hero-lit-unit">点亮进度已静音</text>
@@ -27,7 +26,7 @@
     </view>
 
     <view class="task-section">
-      <text class="task-section-label">今日待办</text>
+      <text class="task-section-label">TODAY'S TO-DO</text>
 
       <view wx:if="{{pending_tasks.length === 0}}" class="empty-stage glass-card">
         <text class="empty-title">今天的清单很轻。</text>
@@ -96,9 +95,6 @@
       </view>
     </view>
 
-    <view class="reset-wrap">
-      <text class="reset-btn" bindtap="onResetTestData">清空本地数据，重新开始</text>
-    </view>
   </view>
 
   <view class="fab-wrap" wx:if="{{!showAddPanel && !showCelebration}}">

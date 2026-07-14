@@ -10,8 +10,8 @@
   <view class="select-header" style="top: {{headerTop}}px;">
     <text class="select-title">选择陪伴角色</text>
     <view class="select-subtitle-row">
-      <view class="select-profile-icon">
-        <image class="select-profile-image" src="/assets/tab/settings.png" mode="aspectFit"></image>
+      <view class="select-profile-icon" aria-hidden="true">
+        <text class="select-heart-glyph">♡</text>
       </view>
       <view
         wx:if="{{selectMode === 'mbti'}}"
@@ -21,7 +21,9 @@
         aria-role="button"
         aria-label="不知道 MBTI？按鼓励风格选"
       >
-        <text class="select-style-entry-text select-style-entry-text--mint">不知道 MBTI？按鼓励风格选 →</text>
+        <text class="select-style-entry-hint">不知道 MBTI</text>
+        <text class="select-style-entry-q">？</text>
+        <text class="select-style-entry-action">按鼓励风格选 →</text>
       </view>
       <view
         wx:else
@@ -85,7 +87,7 @@
       bindtap="onConfirmRole"
       hover-class="none"
       aria-label="确认选择{{selectedRole.displayName}}"
-    >确认选择</button>
+    >确认</button>
   </view>
 
   <view

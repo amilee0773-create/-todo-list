@@ -1,20 +1,20 @@
 Component({
   data: {
-    selected: 0,
+    selected: 1,
     color: 'rgba(255, 255, 255, 0.58)',
     selectedColor: '#00FFB9',
     list: [
-      {
-        pagePath: '/pages/home/home',
-        text: '首页',
-        iconPath: '/assets/tab/home.png',
-        selectedIconPath: '/assets/tab/home_active.png'
-      },
       {
         pagePath: '/pages/achievements/achievements',
         text: '成就',
         iconPath: '/assets/tab/achievements.png',
         selectedIconPath: '/assets/tab/achievements_active.png'
+      },
+      {
+        pagePath: '/pages/home/home',
+        text: '首页',
+        iconPath: '/assets/tab/home.png',
+        selectedIconPath: '/assets/tab/home_active.png'
       },
       {
         pagePath: '/pages/settings/settings',

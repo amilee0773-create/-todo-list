@@ -113,7 +113,7 @@ Page({
 
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 0 })
+      this.getTabBar().setData({ selected: 1 })
     }
     this.refreshAll()
   },
@@ -583,22 +583,6 @@ Page({
   onCelebrationClose() {
     this.setData({ showCelebration: false })
     this.refreshAll()
-  },
-
-  onResetTestData() {
-    wx.showModal({
-      title: '确认重新开始？',
-      content: '这会清空当前本地测试数据，包括已选择的人格和任务记录。',
-      cancelText: '取消',
-      confirmText: '确认清空',
-      success(res) {
-        if (res.confirm) {
-          wx.removeStorageSync('local_user')
-          wx.removeStorageSync('local_tasks_local_user')
-          wx.reLaunch({ url: '/pages/onboarding/onboarding' })
-        }
-      }
-    })
   },
 
   noop() {}

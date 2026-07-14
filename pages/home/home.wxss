@@ -38,13 +38,15 @@
 .home-content {
   position: relative;
   z-index: 2;
+  /* 与主卡片左右内边距共用，供「今日待办」与「今日已点亮」左缘对齐 */
+  --home-hero-inline-pad: 28rpx;
   padding: calc(env(safe-area-inset-top) + 88rpx) 32rpx calc(200rpx + env(safe-area-inset-bottom));
 }
 
 .companion-hero {
   position: relative;
   overflow: hidden;
-  padding: 32rpx 28rpx 28rpx;
+  padding: 32rpx var(--home-hero-inline-pad) 28rpx;
   border-radius: 78rpx;
   animation: heroFadeIn 480ms ease-out both;
 }
@@ -75,27 +77,22 @@
   padding-right: 8rpx;
 }
 
-.hero-lit-label {
+.hero-lit-label,
+.task-section-label {
   display: block;
-  font-size: 22rpx;
+  font-size: 30rpx;
   font-weight: 500;
   color: #00FFB9;
   line-height: 1.5;
-}
-
-.hero-role-name {
-  display: block;
-  margin-top: 12rpx;
-  font-size: 32rpx;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.94);
-  line-height: 1.4;
+  letter-spacing: 0;
+  text-align: left;
 }
 
 .hero-role-line {
   display: block;
-  margin-top: 10rpx;
+  margin-top: 16rpx;
   font-size: 22rpx;
+  font-weight: 500;
   color: rgba(255, 255, 255, 0.58);
   line-height: 1.65;
 }
@@ -154,6 +151,7 @@
   color: rgba(255, 255, 255, 0.58);
   line-height: 1.4;
   text-align: center;
+  letter-spacing: 1.5rpx;
 }
 
 .task-section {
@@ -161,13 +159,11 @@
 }
 
 .task-section-label {
-  display: block;
-  padding: 0 8rpx;
-  font-size: 20rpx;
-  font-weight: 500;
-  color: #00FFB9;
-  letter-spacing: 0.5rpx;
-  text-align: left;
+  /* 与主卡内「今日已点亮」共用 --home-hero-inline-pad 左缘基准 */
+  padding: 0;
+  padding-left: var(--home-hero-inline-pad);
+  margin: 0;
+  white-space: nowrap;
 }
 
 .task-list {
@@ -413,21 +409,9 @@
   display: block;
   margin-top: 12rpx;
   font-size: 22rpx;
+  font-weight: 500;
   color: rgba(255, 255, 255, 0.58);
   line-height: 1.65;
-}
-
-.reset-wrap {
-  margin-top: 48rpx;
-  display: flex;
-  justify-content: center;
-}
-
-.reset-btn {
-  font-size: 20rpx;
-  color: rgba(255, 255, 255, 0.32);
-  padding: 10rpx 20rpx;
-  text-align: center;
 }
 
 .fab-wrap {

@@ -1,0 +1,33 @@
+<view class="screen">
+  <block wx:if="{{!isEmpty}}">
+    <text class="summary">共认真保存了 {{total}} 件小事</text>
+
+    <view
+      wx:for="{{groups}}"
+      wx:key="key"
+      class="group"
+    >
+      <text class="groupLabel">{{item.label}}</text>
+      <view class="groupCard">
+        <view
+          wx:for="{{item.items}}"
+          wx:for-item="row"
+          wx:for-index="rowIndex"
+          wx:key="id"
+          class="recordRow {{rowIndex === item.items.length - 1 ? 'recordRow--last' : ''}}"
+        >
+          <view class="recordMain">
+            <text class="recordMark" aria-hidden="true">✓</text>
+            <text class="recordTitle">{{row.title}}</text>
+          </view>
+          <text class="recordTime">{{row.timeText}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view wx:else class="empty">
+    <text class="emptyTitle">还没有点亮记录</text>
+    <text class="emptySub">完成第一件小事后，它会被认真保存在这里。</text>
+  </view>
+</view>

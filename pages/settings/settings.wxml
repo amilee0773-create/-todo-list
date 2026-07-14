@@ -28,7 +28,9 @@
       bindtap="onGoSelect"
     >
       <text class="label">重新选择 MBTI</text>
-      <text class="chev">›</text>
+      <view class="settingRowTrailing">
+        <text class="chev">›</text>
+      </view>
     </view>
 
     <view
