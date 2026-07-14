@@ -82,6 +82,8 @@ Page({
     swipeActiveTaskId: '',
     swipeOffsetPx: 0,
     swipeOpenPx: 0,
+    showDeleteConfirm: false,
+    pendingDeleteTaskId: '',
     showAddPanel: false,
     showCelebration: false,
     celebration: null,
@@ -118,17 +120,13 @@ Page({
 
   refreshAll() {
     const profile = userStore.getProfile()
-    const role = getRoleByMbti(profile.mbti_type) || null
-    const today_ymd = taskStore.todayYMD()
-
-    const hasMbtiSelection = Boolean(profile.mbti_type)
-    const hasEncouragementSelection = Boolean(profile.encouragement_style)
-
-    if (!hasMbtiSelection && !hasEncouragementSelection) {
+    if (!userStore.hasValidProfileSelection(profile)) {
       wx.redirectTo({ url: '/pages/select/select' })
       return
     }
 
+    const role = profile.mbti_type ? (getRoleByMbti(profile.mbti_type) || null) : null
+    const today_ymd = taskStore.todayYMD()
     const settings = profile.settings || userStore.getSettings()
     const pending_tasks = taskStore.listHomePending(today_ymd)
     const lit_count = taskStore.countCompletedOnDay(today_ymd)
@@ -140,9 +138,9 @@ Page({
       pending_tasks,
       lit_count,
       show_completion_data: settings.show_completion_data !== false,
-      role_name: role ? role.role_name : profile.role_name || '',
+      role_name: role ? role.role_name : (profile.role_name || ''),
       role_line,
-      theme_color_group: role ? role.color_group : profile.color_group || 'sky',
+      theme_color_group: role ? role.color_group : (profile.color_group || 'sky'),
       openSwipeTaskId: '',
       swipeActiveTaskId: '',
       swipeOffsetPx: 0
@@ -534,18 +532,38 @@ Page({
   onDeleteTask(e) {
     const task_id = e.currentTarget.dataset.tid
     if (!task_id) return
-    const that = this
-    wx.showModal({
-      title: '移除这件小事？',
-      content: '只是从今天的清单里移除，不代表你失败了。',
-      cancelText: '取消',
-      confirmText: '移除',
-      success(res) {
-        if (!res.confirm) return
-        taskStore.deleteTask(task_id)
-        that.refreshAll()
-      }
+    this.setData({
+      showDeleteConfirm: true,
+      pendingDeleteTaskId: task_id
     })
+  },
+
+  onCancelDeleteConfirm() {
+    this.setData({
+      showDeleteConfirm: false,
+      pendingDeleteTaskId: ''
+    })
+  },
+
+  onConfirmDeleteTask() {
+    if (this._deleteConfirmBusy) return
+    const task_id = this.data.pendingDeleteTaskId
+    if (!task_id) {
+      this.setData({
+        showDeleteConfirm: false,
+        pendingDeleteTaskId: ''
+      })
+      return
+    }
+
+    this._deleteConfirmBusy = true
+    taskStore.deleteTask(task_id)
+    this.setData({
+      showDeleteConfirm: false,
+      pendingDeleteTaskId: ''
+    })
+    this.refreshAll()
+    this._deleteConfirmBusy = false
   },
 
   onMigrateToday(e) {

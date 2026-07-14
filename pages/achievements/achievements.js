@@ -22,7 +22,7 @@ function buildCompletedListContent(tasks) {
   return lines.join('\n')
 }
 
-function showInfoModal(title, content) {
+function showLitListModal(title, content) {
   wx.showModal({
     title,
     content,
@@ -31,12 +31,41 @@ function showInfoModal(title, content) {
   })
 }
 
+/**
+ * 对齐 settings（原生导航）的胶囊下主卡起点：
+ * 原生导航内容区约从「胶囊底 + (胶囊 top − 状态栏)」开始，再加 settings 的 22rpx。
+ * achievements 为 custom 导航，用胶囊几何复现同一视觉间距，不改 settings。
+ */
+function resolveContentTopPx() {
+  const windowInfo = typeof wx.getWindowInfo === 'function'
+    ? wx.getWindowInfo()
+    : wx.getSystemInfoSync()
+  const windowWidth = windowInfo.windowWidth || 375
+  const statusBar = windowInfo.statusBarHeight || 20
+  const gapPx = Math.round((22 * windowWidth) / 750)
+  try {
+    const rect = wx.getMenuButtonBoundingClientRect()
+    if (rect && typeof rect.bottom === 'number' && rect.bottom > 0) {
+      const belowCapsulePx = Math.max(0, Math.round(rect.top - statusBar))
+      return Math.ceil(rect.bottom + belowCapsulePx + gapPx)
+    }
+  } catch (e) {
+    // fall through
+  }
+  return Math.ceil(statusBar + 44 + gapPx)
+}
+
 Page({
   data: {
     lit_total: 0,
     lit_today: 0,
     show_completion_data: true,
-    chill_mode: false
+    chill_mode: false,
+    contentTopPx: 88
+  },
+
+  onLoad() {
+    this.setData({ contentTopPx: resolveContentTopPx() })
   },
 
   onShow() {
@@ -48,7 +77,7 @@ Page({
 
   refreshAll() {
     const profile = userStore.getProfile()
-    if (!profile.mbti_type) {
+    if (!userStore.hasValidProfileSelection(profile)) {
       wx.redirectTo({ url: '/pages/select/select' })
       return
     }
@@ -66,54 +95,16 @@ Page({
 
   onTapTotalLit() {
     const tasks = taskStore.listCompletedTotal()
-    showInfoModal('累计点亮记录', buildCompletedListContent(tasks))
+    showLitListModal('累计点亮记录', buildCompletedListContent(tasks))
   },
 
   onTapTodayLit() {
     const today_ymd = taskStore.todayYMD()
     const tasks = taskStore.listCompletedOnDay(today_ymd)
-    showInfoModal('今日已点亮', buildCompletedListContent(tasks))
-  },
-
-  onTapHiddenAchievement() {
-    showInfoModal(
-      '隐藏成就',
-      '有些安静的里程碑会在这里出现。它们只属于你，不做展示、不做比较。'
-    )
-  },
-
-  onTapStreak() {
-    showInfoModal(
-      '连续记录',
-      '之后这里会记录你持续出现的日子。不是催你打卡，而是帮你看见节奏正在形成。'
-    )
-  },
-
-  onTapRestDay() {
-    showInfoModal(
-      '休息日保护',
-      '休息也是长期策略的一部分。之后你可以设置休息日，休息日不会被当成失败。'
-    )
+    showLitListModal('今日已点亮', buildCompletedListContent(tasks))
   },
 
   onTapChillMode() {
-    showInfoModal(
-      '佛系模式',
-      '开启后会弱化连续打卡、完成率和未完成数量，只保留「今天点亮了几件小事」。'
-    )
-  },
-
-  onTapWelcomeBack() {
-    showInfoModal(
-      '欢迎回来',
-      '如果你几天没来，这里不会责备你。它只会欢迎你回来，从一件小事重新开始。'
-    )
-  },
-
-  onTapNightClose() {
-    showInfoModal(
-      '深夜收尾',
-      '深夜完成任务时，系统会降低刺激感，不催促你继续，只提醒你可以温柔收尾。'
-    )
+    wx.switchTab({ url: '/pages/settings/settings' })
   }
 })

@@ -1,3 +1,7 @@
 {
-  "navigationBarTitleText": "我的陪伴设置"
+  "navigationBarTitleText": "",
+  "navigationBarBackgroundColor": "#080B0A",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#080B0A",
+  "backgroundTextStyle": "light"
 }

@@ -1,3 +1,8 @@
 {
-  "navigationBarTitleText": "成就"
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "",
+  "navigationBarBackgroundColor": "#080B0A",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#080B0A",
+  "backgroundTextStyle": "light"
 }

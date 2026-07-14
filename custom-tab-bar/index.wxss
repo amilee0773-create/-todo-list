@@ -32,7 +32,8 @@
   display: flex;
   align-items: stretch;
   height: 96rpx;
-  padding-bottom: env(safe-area-inset-bottom);
+  /* 在系统 safe-area 之上额外抬升约 22rpx，避免圆形入口贴住 Home Indicator */
+  padding-bottom: calc(22rpx + env(safe-area-inset-bottom));
   pointer-events: auto;
 }
 

@@ -2,14 +2,8 @@ const { getRoleByMbti } = require('../content/roles')
 
 const STORAGE_KEY = 'local_user'
 
-// 临时映射：鼓励风格 -> MBTI
-// 要点：映射逻辑放在 store 层，页面只负责触发选择。
-const ENCOURAGEMENT_STYLE_TO_MBTI = {
-  '冷静推进型': 'INTJ',
-  '温柔陪伴型': 'INFP',
-  '稳定照顾型': 'ESFJ',
-  '热闹夸夸型': 'ESFP'
-}
+const SELECTION_MODE_MBTI = 'mbti'
+const SELECTION_MODE_ENCOURAGEMENT = 'encouragement_style'
 
 const ENCOURAGEMENT_STYLE_LIST = [
   '冷静推进型',
@@ -17,6 +11,13 @@ const ENCOURAGEMENT_STYLE_LIST = [
   '稳定照顾型',
   '热闹夸夸型'
 ]
+
+const ENCOURAGEMENT_STYLE_COLOR_GROUP = {
+  '冷静推进型': 'ice',
+  '温柔陪伴型': 'mist',
+  '稳定照顾型': 'azure',
+  '热闹夸夸型': 'sky'
+}
 
 const ANIMATION_INTENSITY_LIST = ['低', '中', '高']
 const ENERGY_STATE_LIST = ['普通', '低电量', '深夜收尾']
@@ -64,20 +65,15 @@ function normalizeSettings(raw) {
   }
 }
 
-function ensureUser() {
-  const existing = readStorage()
-  if (existing && existing.user_id === 'local_user') {
-    const settings = normalizeSettings(existing.settings)
-    if (!existing.settings || JSON.stringify(existing.settings) !== JSON.stringify(settings)) {
-      const next = { ...existing, settings, updated_at: existing.updated_at || nowTs() }
-      writeStorage(next)
-      return next
-    }
-    return existing
-  }
+function normalizeSelectionMode(raw) {
+  if (raw === SELECTION_MODE_MBTI || raw === SELECTION_MODE_ENCOURAGEMENT) return raw
+  return ''
+}
 
-  const fresh = {
+function createFreshUser() {
+  return {
     user_id: 'local_user',
+    selection_mode: '',
     mbti_type: '',
     encouragement_style: '',
     role_id: '',
@@ -87,6 +83,119 @@ function ensureUser() {
     created_at: nowTs(),
     updated_at: nowTs()
   }
+}
+
+/**
+ * 集中规范化用户身份：补齐 selection_mode、互斥清理、修正角色一致性。
+ * 不信任页面各自推断。
+ */
+function normalizeIdentity(raw) {
+  const base = raw && typeof raw === 'object' ? raw : {}
+  const settings = normalizeSettings(base.settings)
+
+  let mbti_type = typeof base.mbti_type === 'string' ? base.mbti_type : ''
+  let encouragement_style = typeof base.encouragement_style === 'string'
+    ? base.encouragement_style
+    : ''
+  let role_id = typeof base.role_id === 'string' ? base.role_id : ''
+  let role_name = typeof base.role_name === 'string' ? base.role_name : ''
+  let color_group = typeof base.color_group === 'string' && base.color_group
+    ? base.color_group
+    : 'sky'
+  let selection_mode = normalizeSelectionMode(base.selection_mode)
+
+  const hasMbti = Boolean(mbti_type)
+  const hasStyle = Boolean(encouragement_style)
+
+  if (selection_mode === SELECTION_MODE_MBTI && !hasMbti) {
+    selection_mode = hasStyle ? SELECTION_MODE_ENCOURAGEMENT : ''
+  } else if (selection_mode === SELECTION_MODE_ENCOURAGEMENT && !hasStyle) {
+    selection_mode = hasMbti ? SELECTION_MODE_MBTI : ''
+  } else if (!selection_mode) {
+    if (hasMbti && hasStyle) {
+      selection_mode = SELECTION_MODE_MBTI
+    } else if (hasMbti) {
+      selection_mode = SELECTION_MODE_MBTI
+    } else if (hasStyle) {
+      selection_mode = SELECTION_MODE_ENCOURAGEMENT
+    } else {
+      selection_mode = ''
+    }
+  }
+
+  if (selection_mode === SELECTION_MODE_MBTI) {
+    encouragement_style = ''
+    const role = getRoleByMbti(mbti_type)
+    if (role) {
+      role_id = role.role_id
+      role_name = role.role_name
+      color_group = role.color_group
+    } else {
+      role_id = ''
+      role_name = ''
+    }
+  } else if (selection_mode === SELECTION_MODE_ENCOURAGEMENT) {
+    mbti_type = ''
+    role_id = ''
+    role_name = ''
+    color_group = ENCOURAGEMENT_STYLE_COLOR_GROUP[encouragement_style] || 'sky'
+  } else {
+    mbti_type = ''
+    encouragement_style = ''
+    role_id = ''
+    role_name = ''
+    color_group = 'sky'
+  }
+
+  return {
+    ...base,
+    user_id: 'local_user',
+    selection_mode,
+    mbti_type,
+    encouragement_style,
+    role_id,
+    role_name,
+    color_group,
+    settings,
+    created_at: base.created_at || nowTs(),
+    updated_at: base.updated_at || nowTs()
+  }
+}
+
+function identityFingerprint(u) {
+  return JSON.stringify({
+    selection_mode: u.selection_mode || '',
+    mbti_type: u.mbti_type || '',
+    encouragement_style: u.encouragement_style || '',
+    role_id: u.role_id || '',
+    role_name: u.role_name || '',
+    color_group: u.color_group || '',
+    settings: u.settings || null
+  })
+}
+
+function hasValidProfileSelection(u) {
+  if (!u || typeof u !== 'object') return false
+  if (u.selection_mode === SELECTION_MODE_MBTI) return Boolean(u.mbti_type)
+  if (u.selection_mode === SELECTION_MODE_ENCOURAGEMENT) {
+    return Boolean(u.encouragement_style)
+  }
+  return false
+}
+
+function ensureUser() {
+  const existing = readStorage()
+  if (existing && existing.user_id === 'local_user') {
+    const normalized = normalizeIdentity(existing)
+    if (identityFingerprint(existing) !== identityFingerprint(normalized)) {
+      const next = { ...normalized, updated_at: nowTs() }
+      writeStorage(next)
+      return next
+    }
+    return normalized
+  }
+
+  const fresh = createFreshUser()
   writeStorage(fresh)
   return fresh
 }
@@ -100,22 +209,27 @@ const userStore = {
     const u = ensureUser()
     return {
       user_id: u.user_id,
-      mbti_type: u.mbti_type,
+      selection_mode: u.selection_mode || '',
+      mbti_type: u.mbti_type || '',
       encouragement_style: u.encouragement_style || '',
-      role_id: u.role_id,
-      role_name: u.role_name,
-      color_group: u.color_group,
+      role_id: u.role_id || '',
+      role_name: u.role_name || '',
+      color_group: u.color_group || 'sky',
       settings: normalizeSettings(u.settings)
     }
   },
 
-  getSettings() {
-    return normalizeSettings(ensureUser().settings)
+  getSelectionMode() {
+    return ensureUser().selection_mode || ''
   },
 
-  getMbtiTypeFromEncouragementStyle(encouragement_style) {
-    if (!encouragement_style) return ''
-    return ENCOURAGEMENT_STYLE_TO_MBTI[encouragement_style] || ''
+  hasValidProfileSelection(profile) {
+    const u = profile && typeof profile === 'object' ? profile : ensureUser()
+    return hasValidProfileSelection(u)
+  },
+
+  getSettings() {
+    return normalizeSettings(ensureUser().settings)
   },
 
   getEncouragementStyles() {
@@ -133,12 +247,11 @@ const userStore = {
   setProfileFromMbti(mbti_type) {
     if (!mbti_type) return
     const role = getRoleByMbti(mbti_type)
-
     const u = ensureUser()
     const next = {
       ...u,
+      selection_mode: SELECTION_MODE_MBTI,
       mbti_type,
-      // 通过 MBTI 入口选择时，鼓励风格清空为“未知/未选择”
       encouragement_style: '',
       role_id: role ? role.role_id : '',
       role_name: role ? role.role_name : '',
@@ -151,18 +264,17 @@ const userStore = {
 
   setProfileFromEncouragementStyle(encouragement_style) {
     if (!encouragement_style) return
-    const mbti_type = ENCOURAGEMENT_STYLE_TO_MBTI[encouragement_style]
-    if (!mbti_type) return
+    if (!ENCOURAGEMENT_STYLE_LIST.includes(encouragement_style)) return
 
-    const role = getRoleByMbti(mbti_type)
     const u = ensureUser()
     const next = {
       ...u,
+      selection_mode: SELECTION_MODE_ENCOURAGEMENT,
       encouragement_style,
-      mbti_type,
-      role_id: role ? role.role_id : '',
-      role_name: role ? role.role_name : '',
-      color_group: role ? role.color_group : 'sky',
+      mbti_type: '',
+      role_id: '',
+      role_name: '',
+      color_group: ENCOURAGEMENT_STYLE_COLOR_GROUP[encouragement_style] || 'sky',
       settings: normalizeSettings(u.settings),
       updated_at: nowTs()
     }
@@ -182,17 +294,7 @@ const userStore = {
   },
 
   clear() {
-    writeStorage({
-      user_id: 'local_user',
-      mbti_type: '',
-      encouragement_style: '',
-      role_id: '',
-      role_name: '',
-      color_group: 'sky',
-      settings: { ...DEFAULT_SETTINGS },
-      created_at: nowTs(),
-      updated_at: nowTs()
-    })
+    writeStorage(createFreshUser())
   }
 }
 

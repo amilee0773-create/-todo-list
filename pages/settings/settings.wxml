@@ -1,92 +1,104 @@
 <view class="screen">
-  <view class="blob"></view>
 
-  <view class="pageHeader">
-    <text class="pageTitle">我的陪伴设置</text>
-    <text class="pageSub">轻量偏好，随时调整</text>
-  </view>
-
-  <view class="roleHero glass">
+  <!-- 身份主卡：按 selection_mode 条件展示 -->
+  <view wx:if="{{isMbtiMode}}" class="roleHero roleHero--mbti">
     <text class="roleHeroLabel">当前陪伴角色</text>
-    <text class="roleHeroName">{{role_name || '尚未选择'}}</text>
-    <view class="roleMeta">
-      <view class="metaItem">
-        <text class="metaLabel">MBTI</text>
-        <text class="metaValue">{{mbti_type || '未设置'}}</text>
-      </view>
-      <view class="metaItem">
-        <text class="metaLabel">鼓励风格</text>
-        <text class="metaValue">{{encouragement_style || '未设置'}}</text>
-      </view>
+    <view class="mbtiHeroFocus">
+      <text class="mbtiHeroTag">MBTI</text>
+      <text class="mbtiHeroValue">{{mbti_type}}</text>
     </view>
   </view>
 
-  <view class="card glass">
-    <text class="cardTitle">修改入口</text>
-    <view class="actionRow" bindtap="onGoSelect">
-      <text class="actionText">去选择页修改 MBTI / 鼓励风格</text>
+  <view wx:elif="{{isEncouragementMode}}" class="roleHero roleHero--style">
+    <view class="styleHeroTop">
+      <text class="roleHeroLabel">当前鼓励风格</text>
+      <view class="styleActivePill">
+        <text class="styleActivePillText">已生效</text>
+      </view>
+    </view>
+    <text class="roleHeroName styleHeroName">{{encouragement_style}}</text>
+    <text class="styleHeroHint">任务反馈会优先采用这种陪伴语气</text>
+  </view>
+
+  <!-- 统一设置卡 -->
+  <view class="groupCard">
+    <view
+      wx:if="{{isMbtiMode}}"
+      class="settingRow"
+      bindtap="onGoSelect"
+    >
+      <text class="label">重新选择 MBTI</text>
       <text class="chev">›</text>
     </view>
-    <view class="field">
-      <text class="label">本地切换 MBTI（6 个）</text>
-      <picker mode="selector" range="{{mbtiOptions}}" value="{{mbtiIndex}}" bindchange="onMbtiChange">
-        <view class="pickerRow">
-          <view class="chip">{{mbtiOptions[mbtiIndex]}}</view>
-          <text class="chev">›</text>
-        </view>
-      </picker>
-    </view>
-    <view class="field">
-      <text class="label">修改鼓励风格</text>
-      <picker mode="selector" range="{{styleOptions}}" value="{{styleIndex}}" bindchange="onStyleChange">
-        <view class="pickerRow">
-          <view class="chip">{{styleOptions[styleIndex]}}</view>
-          <text class="chev">›</text>
-        </view>
-      </picker>
-    </view>
-  </view>
 
-  <view class="card glass">
-    <text class="cardTitle">体验偏好</text>
-    <view class="field">
-      <text class="label">动画强度</text>
-      <picker mode="selector" range="{{intensityOptions}}" value="{{intensityIndex}}" bindchange="onIntensityChange">
-        <view class="pickerRow">
-          <view class="chip">{{intensityOptions[intensityIndex]}}</view>
-          <text class="chev">›</text>
-        </view>
-      </picker>
+    <view
+      wx:elif="{{isEncouragementMode}}"
+      class="settingRow"
+      bindtap="onOpenStyleModal"
+    >
+      <text class="label">修改鼓励风格</text>
+      <view class="pickerInline">
+        <text class="chip">{{encouragement_style}}</text>
+        <text class="chev">›</text>
+      </view>
     </view>
+
     <view class="switchRow">
       <text class="label">是否显示完成数据</text>
-      <switch checked="{{show_completion_data}}" bindchange="onToggleCompletionData" color="#6BA8F5" />
+      <switch checked="{{show_completion_data}}" bindchange="onToggleCompletionData" color="#00FFB9" />
     </view>
+
     <view class="switchRow">
       <text class="label">是否开启佛系模式</text>
-      <switch checked="{{chill_mode}}" bindchange="onToggleChillMode" color="#6BA8F5" />
+      <switch checked="{{chill_mode}}" bindchange="onToggleChillMode" color="#00FFB9" />
     </view>
-    <view class="field">
-      <text class="label">今日能量状态</text>
-      <picker mode="selector" range="{{energyOptions}}" value="{{energyIndex}}" bindchange="onEnergyChange">
-        <view class="pickerRow">
-          <view class="chip">{{energyOptions[energyIndex]}}</view>
-          <text class="chev">›</text>
-        </view>
-      </picker>
-    </view>
-    <view class="switchRow">
-      <text class="label">消息问候开关（占位）</text>
-      <switch checked="{{message_greeting}}" bindchange="onToggleMessageGreeting" color="#6BA8F5" />
-    </view>
-  </view>
 
-  <view class="card glass">
-    <text class="cardTitle">温柔提醒</text>
-    <text class="hint">回归欢迎与深夜收尾提醒：之后会按能量状态轻触达，当前仅保存偏好，不做触发逻辑。</text>
+    <view class="switchRow switchRow--last">
+      <text class="label">消息问候</text>
+      <switch checked="{{message_greeting}}" bindchange="onToggleMessageGreeting" color="#00FFB9" />
+    </view>
   </view>
 
   <view class="dangerWrap">
     <button class="dangerBtn" bindtap="onClearLocalData">清空本地数据</button>
+  </view>
+
+  <view wx:if="{{showStyleModal}}" class="styleModalMask" catchtap="noop">
+    <view class="styleModalCard" catchtap="noop">
+      <view class="styleModalBody">
+        <text class="styleModalTitle">修改鼓励风格</text>
+        <view class="styleOptionList">
+          <view
+            wx:for="{{styleOptions}}"
+            wx:key="*this"
+            class="styleOption {{pendingStyleIndex === index ? 'is-selected' : ''}}"
+            data-index="{{index}}"
+            catchtap="onPickPendingStyle"
+          >
+            <text class="styleOptionText">{{item}}</text>
+            <text wx:if="{{pendingStyleIndex === index}}" class="styleOptionCheck">✓</text>
+          </view>
+        </view>
+      </view>
+      <view class="styleModalActions">
+        <view
+          class="styleModalBtn"
+          catchtap="onCancelStyleModal"
+          aria-role="button"
+          aria-label="取消"
+        >
+          <text class="styleModalCancel">取消</text>
+        </view>
+        <view class="styleModalVdivider" aria-hidden="true"></view>
+        <view
+          class="styleModalBtn {{canConfirmStyle ? '' : 'is-disabled'}}"
+          catchtap="onConfirmStyleModal"
+          aria-role="button"
+          aria-label="确认"
+        >
+          <text class="styleModalConfirm">确认</text>
+        </view>
+      </view>
+    </view>
   </view>
 </view>

@@ -1,24 +1,20 @@
 const userStore = require('../../src/store/userStore')
-const { getRolesMock } = require('../../src/content/roles')
 
 Page({
   data: {
+    isMbtiMode: false,
+    isEncouragementMode: false,
     mbti_type: '',
     encouragement_style: '',
     role_name: '',
-    animation_intensity: '中',
     show_completion_data: true,
     chill_mode: false,
-    energy_state: '普通',
     message_greeting: false,
-    mbtiOptions: [],
     styleOptions: [],
-    intensityOptions: [],
-    energyOptions: [],
-    mbtiIndex: 0,
-    styleIndex: 0,
-    intensityIndex: 1,
-    energyIndex: 0
+    showStyleModal: false,
+    pendingStyleIndex: -1,
+    pendingStyleValue: '',
+    canConfirmStyle: false
   },
 
   onShow() {
@@ -30,41 +26,26 @@ Page({
 
   refreshAll() {
     const profile = userStore.getProfile()
-    if (!profile.mbti_type) {
+    if (!userStore.hasValidProfileSelection(profile)) {
       wx.redirectTo({ url: '/pages/select/select' })
       return
     }
 
+    const isMbtiMode = profile.selection_mode === 'mbti'
+    const isEncouragementMode = profile.selection_mode === 'encouragement_style'
     const settings = profile.settings || userStore.getSettings()
-    const mbtiOptions = getRolesMock().map(r => r.mbti_type)
     const styleOptions = userStore.getEncouragementStyles()
-    const intensityOptions = userStore.getAnimationIntensities()
-    const energyOptions = userStore.getEnergyStates()
-
-    const mbtiIndex = Math.max(0, mbtiOptions.indexOf(profile.mbti_type))
-    const styleIndex = profile.encouragement_style
-      ? Math.max(0, styleOptions.indexOf(profile.encouragement_style))
-      : 0
-    const intensityIndex = Math.max(0, intensityOptions.indexOf(settings.animation_intensity))
-    const energyIndex = Math.max(0, energyOptions.indexOf(settings.energy_state))
 
     this.setData({
+      isMbtiMode,
+      isEncouragementMode,
       mbti_type: profile.mbti_type || '',
-      encouragement_style: profile.encouragement_style || '未设置',
+      encouragement_style: profile.encouragement_style || '',
       role_name: profile.role_name || '',
-      animation_intensity: settings.animation_intensity,
       show_completion_data: !!settings.show_completion_data,
       chill_mode: !!settings.chill_mode,
-      energy_state: settings.energy_state,
       message_greeting: !!settings.message_greeting,
-      mbtiOptions,
-      styleOptions,
-      intensityOptions,
-      energyOptions,
-      mbtiIndex,
-      styleIndex,
-      intensityIndex,
-      energyIndex
+      styleOptions
     })
   },
 
@@ -72,28 +53,61 @@ Page({
     wx.navigateTo({ url: '/pages/select/select' })
   },
 
-  onMbtiChange(e) {
-    const idx = Number((e.detail && e.detail.value) || 0)
-    const mbti_type = this.data.mbtiOptions[idx]
-    if (!mbti_type) return
-    userStore.setProfileFromMbti(mbti_type)
-    this.refreshAll()
+  onOpenStyleModal() {
+    if (!this.data.isEncouragementMode) return
+    const styleOptions = this.data.styleOptions || []
+    const current = this.data.encouragement_style || ''
+    const idx = styleOptions.indexOf(current)
+    this._styleConfirmLock = false
+    this.setData({
+      showStyleModal: true,
+      pendingStyleIndex: idx,
+      pendingStyleValue: idx >= 0 ? current : '',
+      canConfirmStyle: idx >= 0
+    })
   },
 
-  onStyleChange(e) {
-    const idx = Number((e.detail && e.detail.value) || 0)
-    const encouragement_style = this.data.styleOptions[idx]
+  onPickPendingStyle(e) {
+    const idx = Number(e.currentTarget.dataset.index)
+    const styleOptions = this.data.styleOptions || []
+    if (!Number.isInteger(idx) || idx < 0 || idx >= styleOptions.length) return
+    const pendingStyleValue = styleOptions[idx]
+    this.setData({
+      pendingStyleIndex: idx,
+      pendingStyleValue,
+      canConfirmStyle: Boolean(pendingStyleValue)
+    })
+  },
+
+  onCancelStyleModal() {
+    this._styleConfirmLock = false
+    this.setData({
+      showStyleModal: false,
+      pendingStyleIndex: -1,
+      pendingStyleValue: '',
+      canConfirmStyle: false
+    })
+  },
+
+  onConfirmStyleModal() {
+    if (this._styleConfirmLock) return
+    if (!this.data.canConfirmStyle) return
+    const encouragement_style = this.data.pendingStyleValue
     if (!encouragement_style) return
+
+    this._styleConfirmLock = true
     userStore.setProfileFromEncouragementStyle(encouragement_style)
+    this.setData({
+      showStyleModal: false,
+      pendingStyleIndex: -1,
+      pendingStyleValue: '',
+      canConfirmStyle: false
+    })
     this.refreshAll()
+    this._styleConfirmLock = false
   },
 
-  onIntensityChange(e) {
-    const idx = Number((e.detail && e.detail.value) || 1)
-    const animation_intensity = this.data.intensityOptions[idx] || '中'
-    userStore.updateSettings({ animation_intensity })
-    this.refreshAll()
-  },
+  noop() {},
 
   onToggleCompletionData(e) {
     const show_completion_data = !!(e.detail && e.detail.value)
@@ -105,13 +119,6 @@ Page({
     const chill_mode = !!(e.detail && e.detail.value)
     userStore.updateSettings({ chill_mode })
     this.setData({ chill_mode })
-  },
-
-  onEnergyChange(e) {
-    const idx = Number((e.detail && e.detail.value) || 0)
-    const energy_state = this.data.energyOptions[idx] || '普通'
-    userStore.updateSettings({ energy_state })
-    this.refreshAll()
   },
 
   onToggleMessageGreeting(e) {

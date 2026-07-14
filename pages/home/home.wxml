@@ -112,4 +112,32 @@
   <view wx:if="{{showCelebration}}">
     <include src="../../components/CelebrationModal/CelebrationModal.wxml" />
   </view>
+
+  <view wx:if="{{showDeleteConfirm}}" class="delete-confirm-mask" catchtap="noop">
+    <view class="delete-confirm-card" catchtap="noop">
+      <view class="delete-confirm-body">
+        <text class="delete-confirm-title">移除这件小事？</text>
+        <text class="delete-confirm-desc">只是从今天的清单里移除，不代表你失败了。</text>
+      </view>
+      <view class="delete-confirm-actions">
+        <view
+          class="delete-confirm-btn"
+          catchtap="onCancelDeleteConfirm"
+          aria-role="button"
+          aria-label="取消"
+        >
+          <text class="delete-confirm-cancel">取消</text>
+        </view>
+        <view class="delete-confirm-vdivider" aria-hidden="true"></view>
+        <view
+          class="delete-confirm-btn"
+          catchtap="onConfirmDeleteTask"
+          aria-role="button"
+          aria-label="移除"
+        >
+          <text class="delete-confirm-remove">移除</text>
+        </view>
+      </view>
+    </view>
+  </view>
 </view>

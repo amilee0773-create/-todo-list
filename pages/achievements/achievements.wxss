@@ -1,144 +1,205 @@
+page {
+  background-color: #080B0A;
+  background: #080B0A;
+}
+
 .screen {
-  min-height: 100vh;
   position: relative;
-  padding: 32rpx 26rpx 48rpx;
-  background: linear-gradient(165deg, #D8E8FF 0%, #EEF4FF 45%, #F6FAFF 100%);
+  min-height: 100vh;
+  box-sizing: border-box;
+  /* padding-top 由胶囊 bottom + 间距在页面内联样式写入；左右与底部保持原值 */
+  padding-right: 28rpx;
+  padding-bottom: calc(244rpx + env(safe-area-inset-bottom));
+  padding-left: 28rpx;
+  background: #080B0A;
   overflow: hidden;
 }
 
-.blob {
-  position: absolute;
-  width: 360rpx;
-  height: 360rpx;
-  top: 60rpx;
-  left: -100rpx;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(190, 215, 255, 0.35) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.glass {
-  background: rgba(255, 255, 255, 0.38);
-  border: 1rpx solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 16rpx 56rpx rgba(90, 150, 220, 0.08);
-  backdrop-filter: blur(20px);
-}
-
+/* ── 第一层：累计完成主卡 ── */
 .hero {
   position: relative;
   z-index: 1;
-  border-radius: 36rpx;
-  padding: 28rpx 22rpx;
+  border-radius: 70rpx;
+  padding: 28rpx 28rpx 26rpx;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1rpx solid rgba(247, 250, 248, 0.10);
+  box-shadow: inset 0 1rpx 0 rgba(247, 250, 248, 0.06);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
 }
 
-.heroEyebrow {
-  display: block;
-  font-size: 22rpx;
-  font-weight: 500;
-  color: rgba(36, 52, 82, 0.52);
-  letter-spacing: 0.5rpx;
-}
-
-.statGrid {
-  margin-top: 20rpx;
-  display: flex;
-  gap: 14rpx;
-}
-
-.statCard {
-  flex: 1;
-  padding: 20rpx 16rpx;
-  border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.42);
-  border: 1rpx solid rgba(255, 255, 255, 0.7);
-}
-
-.statCard.tappable:active {
-  opacity: 0.88;
-  transform: scale(0.98);
-}
-
-.statLabel {
-  display: block;
-  font-size: 20rpx;
-  color: rgba(36, 52, 82, 0.52);
-}
-
-.statNumRow {
-  margin-top: 10rpx;
-  display: flex;
-  align-items: baseline;
-  gap: 6rpx;
-}
-
-.statNum {
-  font-size: 40rpx;
-  font-weight: 600;
-  color: rgba(28, 42, 68, 0.9);
-}
-
-.statUnit {
-  font-size: 18rpx;
-  color: rgba(36, 52, 82, 0.48);
-}
-
-.statAction {
-  display: block;
-  margin-top: 12rpx;
-  font-size: 18rpx;
-  color: rgba(90, 140, 210, 0.8);
-}
-
-.dimNote {
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  color: rgba(36, 52, 82, 0.55);
-  line-height: 1.65;
-}
-
-.card {
-  position: relative;
-  z-index: 1;
-  margin-top: 16rpx;
-  border-radius: 28rpx;
-  padding: 22rpx 20rpx;
-}
-
-.card.tappable:active {
-  opacity: 0.9;
-}
-
-.cardHead {
+.heroTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12rpx;
+  gap: 16rpx;
 }
 
-.cardAction {
-  font-size: 18rpx;
-  color: rgba(90, 140, 210, 0.75);
-  flex-shrink: 0;
-}
-
-.cardTitle {
-  display: block;
-  font-size: 24rpx;
-  font-weight: 600;
-  color: rgba(28, 42, 68, 0.85);
-}
-
-.cardText {
-  display: block;
-  margin-top: 10rpx;
+.heroEyebrow {
+  flex: 1;
+  min-width: 0;
   font-size: 22rpx;
-  color: rgba(36, 52, 82, 0.55);
+  font-weight: 500;
+  color: rgba(247, 250, 248, 0.56);
+  letter-spacing: 1rpx;
+  line-height: 1.4;
+}
+
+.todayPill {
+  flex-shrink: 0;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(0, 255, 185, 0.10);
+  border: 1rpx solid rgba(117, 251, 190, 0.28);
+}
+
+.todayPill.tappable:active {
+  opacity: 0.86;
+}
+
+.todayPillText {
+  font-size: 20rpx;
+  font-weight: 500;
+  color: #75FBBE;
+  line-height: 1.3;
+}
+
+.heroMain {
+  margin-top: 28rpx;
+}
+
+.heroNum {
+  display: block;
+  font-size: 88rpx;
+  font-weight: 600;
+  color: #F7FAF8;
+  line-height: 1;
+  letter-spacing: -2rpx;
+}
+
+.heroCaption {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  font-weight: 400;
+  color: rgba(247, 250, 248, 0.42);
+  line-height: 1.45;
+}
+
+.heroAction {
+  display: inline-block;
+  margin-top: 24rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #75FBBE;
+  line-height: 1.3;
+}
+
+.heroAction.tappable:active {
+  opacity: 0.86;
+}
+
+.dimNote {
+  margin-top: 20rpx;
+  font-size: 22rpx;
+  color: rgba(247, 250, 248, 0.48);
+  line-height: 1.7;
+}
+
+/* ── 第二层：连续记录重点卡 ── */
+.focusCard {
+  position: relative;
+  z-index: 1;
+  margin-top: 24rpx;
+  border-radius: 70rpx;
+  padding: 28rpx 26rpx 26rpx;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1rpx solid rgba(247, 250, 248, 0.09);
+  box-shadow: inset 0 1rpx 0 rgba(247, 250, 248, 0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.focusCard.tappable:active {
+  opacity: 0.9;
+}
+
+.focusHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.focusTitle {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #F7FAF8;
+  line-height: 1.35;
+}
+
+.focusText {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  color: rgba(247, 250, 248, 0.44);
   line-height: 1.65;
 }
 
-.cardFoot {
+/* ── 第三层：2×2 轻量成就 ── */
+.miniGrid {
+  position: relative;
+  z-index: 1;
+  margin-top: 20rpx;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: 16rpx;
+}
+
+.miniCard {
+  width: calc(50% - 8rpx);
+  box-sizing: border-box;
+  min-height: 148rpx;
+  padding: 24rpx 20rpx 20rpx;
+  border-radius: 70rpx;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1rpx solid rgba(247, 250, 248, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.miniCard.tappable:active {
+  opacity: 0.9;
+}
+
+.miniTitle {
   display: block;
-  margin-top: 12rpx;
-  font-size: 18rpx;
-  color: rgba(36, 52, 82, 0.38);
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #F7FAF8;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.miniStatus {
+  display: block;
+  margin-top: 18rpx;
+  font-size: 20rpx;
+  font-weight: 500;
+  color: rgba(247, 250, 248, 0.36);
+  line-height: 1.3;
+  text-align: center;
+}
+
+.miniStatus.is-on {
+  color: #75FBBE;
+}
+
+.miniStatus.is-off {
+  color: rgba(247, 250, 248, 0.36);
 }

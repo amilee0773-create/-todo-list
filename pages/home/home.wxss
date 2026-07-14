@@ -533,3 +533,92 @@
   align-items: center;
   justify-content: center;
 }
+
+/* ── 左滑移除：自定义深色确认弹层 ── */
+.delete-confirm-mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx 40rpx;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.delete-confirm-card {
+  width: 100%;
+  max-width: 560rpx;
+  border-radius: 40rpx;
+  overflow: hidden;
+  background: #0C0F0E;
+  border: 1rpx solid rgba(247, 250, 248, 0.10);
+  box-shadow: 0 18rpx 40rpx rgba(0, 0, 0, 0.36);
+}
+
+.delete-confirm-body {
+  padding: 44rpx 36rpx 36rpx;
+  text-align: center;
+}
+
+.delete-confirm-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #F7FAF8;
+  line-height: 1.4;
+}
+
+.delete-confirm-desc {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  font-weight: 400;
+  color: rgba(247, 250, 248, 0.48);
+  line-height: 1.65;
+}
+
+.delete-confirm-actions {
+  display: flex;
+  align-items: stretch;
+  border-top: 1rpx solid rgba(247, 250, 248, 0.10);
+}
+
+.delete-confirm-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100rpx;
+  padding: 0 16rpx;
+  box-sizing: border-box;
+}
+
+.delete-confirm-btn:active {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.delete-confirm-vdivider {
+  width: 1rpx;
+  align-self: stretch;
+  background: rgba(247, 250, 248, 0.10);
+  flex-shrink: 0;
+}
+
+.delete-confirm-cancel {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: rgba(247, 250, 248, 0.72);
+  line-height: 1.3;
+}
+
+.delete-confirm-remove {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #E28B8B;
+  line-height: 1.3;
+}

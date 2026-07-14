@@ -8,31 +8,7 @@ const {
   wrapIndex
 } = require('../../src/ui/roleCarousel')
 
-const STORAGE_KEY = 'local_user'
-
-const ENCOURAGEMENT_STYLE_COLOR_GROUP = {
-  '冷静推进型': 'ice',
-  '温柔陪伴型': 'mist',
-  '稳定照顾型': 'azure',
-  '热闹夸夸型': 'sky'
-}
-
 const HOME_TAB_URL = '/pages/home/home'
-
-function saveEncouragementStyleOnly(encouragement_style) {
-  if (!encouragement_style) return
-
-  const user = userStore.getUser()
-  wx.setStorageSync(STORAGE_KEY, {
-    ...user,
-    encouragement_style,
-    mbti_type: '',
-    role_id: '',
-    role_name: '',
-    color_group: ENCOURAGEMENT_STYLE_COLOR_GROUP[encouragement_style] || 'sky',
-    updated_at: Date.now()
-  })
-}
 
 function roleViewModel(role) {
   const keywords = Array.isArray(role.visual_keywords)
@@ -85,7 +61,7 @@ Page({
         : 8,
       encouragementStyles: userStore.getEncouragementStyles(),
       selectedEncouragementStyle: profile.encouragement_style || '',
-      selectMode: profile.encouragement_style && !profile.mbti_type ? 'encouragement' : 'mbti'
+      selectMode: profile.selection_mode === 'encouragement_style' ? 'encouragement' : 'mbti'
     })
     this._renderPosition(initialIndex, true)
   },
@@ -187,7 +163,7 @@ Page({
     const encouragement_style = this.data.pendingEncouragementStyle
     if (!encouragement_style) return
 
-    saveEncouragementStyleOnly(encouragement_style)
+    userStore.setProfileFromEncouragementStyle(encouragement_style)
     this.setData({
       selectMode: 'encouragement',
       selectedEncouragementStyle: encouragement_style,
