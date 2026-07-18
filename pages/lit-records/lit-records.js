@@ -56,7 +56,7 @@ function buildGroups(tasks) {
       order.push(key)
     }
     buckets[key].push({
-      id: t.id || `${key}_${buckets[key].length}`,
+      task_id: t.task_id,
       title: (t.title || '').trim() || '未命名小事',
       timeText: formatHm(t.completed_at)
     })

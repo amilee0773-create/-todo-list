@@ -109,6 +109,8 @@ Page({
 
   onLoad() {
     this._initSwipeMetrics()
+    this._completionFlowLocked = false
+    this._activeCompletionTaskId = ''
   },
 
   onShow() {
@@ -116,6 +118,10 @@ Page({
       this.getTabBar().setData({ selected: 1 })
     }
     this.refreshAll()
+  },
+
+  onUnload() {
+    this._releaseCompletionFlowLock()
   },
 
   refreshAll() {
@@ -517,16 +523,34 @@ Page({
   onToggleDone(e) {
     const task_id = e.currentTarget.dataset.tid
     if (!task_id) return
-    const completed = taskStore.completeTask(task_id)
-    if (!completed) return
+    if (this._completionFlowLocked) return
 
-    const celebration = generateFinishFeedback({ completedTask: completed })
+    this._completionFlowLocked = true
+    this._activeCompletionTaskId = task_id
 
-    this.setData({
-      showCelebration: true,
-      celebration
-    })
-    this.refreshAll()
+    let celebrationOpened = false
+
+    try {
+      const completed = taskStore.completeTask(task_id)
+      if (!completed) {
+        this._releaseCompletionFlowLock()
+        return
+      }
+
+      const celebration = generateFinishFeedback({ completedTask: completed })
+
+      this.setData({
+        showCelebration: true,
+        celebration
+      })
+      celebrationOpened = true
+
+      this.refreshAll()
+    } catch (err) {
+      if (!celebrationOpened) {
+        this._releaseCompletionFlowLock()
+      }
+    }
   },
 
   onDeleteTask(e) {
@@ -581,8 +605,15 @@ Page({
   },
 
   onCelebrationClose() {
-    this.setData({ showCelebration: false })
+    this.setData({ showCelebration: false }, () => {
+      this._releaseCompletionFlowLock()
+    })
     this.refreshAll()
+  },
+
+  _releaseCompletionFlowLock() {
+    this._completionFlowLocked = false
+    this._activeCompletionTaskId = ''
   },
 
   noop() {}

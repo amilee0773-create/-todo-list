@@ -13,7 +13,7 @@
           wx:for="{{item.items}}"
           wx:for-item="row"
           wx:for-index="rowIndex"
-          wx:key="id"
+          wx:key="task_id"
           class="recordRow {{rowIndex === item.items.length - 1 ? 'recordRow--last' : ''}}"
         >
           <view class="recordMain">
