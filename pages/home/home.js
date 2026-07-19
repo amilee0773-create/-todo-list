@@ -2,6 +2,34 @@ const userStore = require('../../src/store/userStore')
 const taskStore = require('../../src/store/taskStore')
 const { getRoleByMbti } = require('../../src/content/roles')
 const generateFinishFeedback = require('../../src/feedback/generateFinishFeedback')
+const {
+  getHomeCompanionCatalog
+} = require('../../src/content/finish-feedback/encouragement-styles/index')
+const chillModeDefinition = require('../../src/content/finish-feedback/chill-mode/index')
+const returningUserDefinition = require('../../src/content/finish-feedback/returning-user/index')
+
+const CELEBRATION_EXIT_MS = 260
+
+function resolveHomeCompanionLine({
+  returningUser,
+  chillMode,
+  encouragementStyle,
+  fallbackLine
+}) {
+  if (returningUser) {
+    return returningUserDefinition.home_companion
+  }
+
+  if (chillMode) {
+    return chillModeDefinition.home_companion
+  }
+
+  const catalog = getHomeCompanionCatalog(encouragementStyle)
+  const firstLine = Array.isArray(catalog) ? catalog[0] : ''
+  return typeof firstLine === 'string' && firstLine.trim()
+    ? firstLine.trim()
+    : fallbackLine
+}
 
 function buildAISplitSteps(title) {
   const safe = (title || '').trim() || '这件事'
@@ -86,6 +114,7 @@ Page({
     pendingDeleteTaskId: '',
     showAddPanel: false,
     showCelebration: false,
+    celebrationClosing: false,
     celebration: null,
     showAISplit: false,
     aiSplitSteps: [],
@@ -111,16 +140,23 @@ Page({
     this._initSwipeMetrics()
     this._completionFlowLocked = false
     this._activeCompletionTaskId = ''
+    this._celebrationCloseTimer = null
+    this._checkReturnOnNextRefresh = false
   },
 
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 1 })
     }
+    this._checkReturnOnNextRefresh = true
     this.refreshAll()
   },
 
   onUnload() {
+    if (this._celebrationCloseTimer) {
+      clearTimeout(this._celebrationCloseTimer)
+      this._celebrationCloseTimer = null
+    }
     this._releaseCompletionFlowLock()
   },
 
@@ -131,19 +167,32 @@ Page({
       return
     }
 
+    let isReturning = false
+    if (this._checkReturnOnNextRefresh) {
+      this._checkReturnOnNextRefresh = false
+      const activity = userStore.beginUserActivitySession(Date.now())
+      isReturning = activity.is_returning === true
+    }
+
     const role = profile.mbti_type ? (getRoleByMbti(profile.mbti_type) || null) : null
     const today_ymd = taskStore.todayYMD()
     const settings = profile.settings || userStore.getSettings()
     const pending_tasks = taskStore.listHomePending(today_ymd)
     const lit_count = taskStore.countCompletedOnDay(today_ymd)
+    const chillMode = settings.chill_mode === true
 
-    const role_line = role ? role.tone_home : '把今天拆成一件件小事就好。'
+    const role_line = resolveHomeCompanionLine({
+      returningUser: isReturning,
+      chillMode,
+      encouragementStyle: profile.encouragement_style || '',
+      fallbackLine: role ? role.tone_home : '把今天拆成一件件小事就好。'
+    })
 
     this.setData({
       today_ymd,
       pending_tasks,
       lit_count,
-      show_completion_data: settings.show_completion_data !== false,
+      show_completion_data: settings.show_completion_data !== false && !chillMode,
       role_name: role ? role.role_name : (profile.role_name || ''),
       role_line,
       theme_color_group: role ? role.color_group : (profile.color_group || 'sky'),
@@ -537,10 +586,30 @@ Page({
         return
       }
 
-      const celebration = generateFinishFeedback({ completedTask: completed })
+      const profile = userStore.getProfile()
+      const settings = profile.settings || userStore.getSettings()
+      const returningFirstCompletion = userStore.hasReturnCompletionPending()
+      const celebration = generateFinishFeedback({
+        completedTask: completed,
+        context: {
+          encouragement_style: profile.encouragement_style || '',
+          chill_mode: settings.chill_mode === true,
+          returning_first_completion: returningFirstCompletion
+        }
+      })
+
+      if (returningFirstCompletion) {
+        userStore.consumeReturnCompletionPending()
+      }
+
+      if (this._celebrationCloseTimer) {
+        clearTimeout(this._celebrationCloseTimer)
+        this._celebrationCloseTimer = null
+      }
 
       this.setData({
         showCelebration: true,
+        celebrationClosing: false,
         celebration
       })
       celebrationOpened = true
@@ -605,10 +674,22 @@ Page({
   },
 
   onCelebrationClose() {
-    this.setData({ showCelebration: false }, () => {
-      this._releaseCompletionFlowLock()
-    })
-    this.refreshAll()
+    if (!this.data.showCelebration) return
+    if (this.data.celebrationClosing) return
+    if (this._celebrationCloseTimer) return
+
+    this.setData({ celebrationClosing: true })
+
+    this._celebrationCloseTimer = setTimeout(() => {
+      this._celebrationCloseTimer = null
+      this.setData({
+        showCelebration: false,
+        celebrationClosing: false
+      }, () => {
+        this._releaseCompletionFlowLock()
+      })
+      this.refreshAll()
+    }, CELEBRATION_EXIT_MS)
   },
 
   _releaseCompletionFlowLock() {

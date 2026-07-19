@@ -1,24 +1,50 @@
-<view class="celebration-mask" catchtap="onCelebrationClose">
-  <view class="celebration-card" catchtap="noop">
-    <view class="celebration-visual">
-      <view class="celebration-ring ring-outer"></view>
-      <view class="celebration-ring ring-inner"></view>
-      <view class="celebration-orb">
-        <view class="celebration-orb-core"></view>
-      </view>
-      <view class="celebration-particle particle-1"></view>
-      <view class="celebration-particle particle-2"></view>
-      <view class="celebration-particle particle-3"></view>
-      <view class="celebration-particle particle-4"></view>
-    </view>
+<view
+  class="celebration-overlay {{celebrationClosing ? 'is-closing' : 'is-open'}} intensity-{{celebration.intensity === 'low' ? 'low' : (celebration.intensity === 'high' ? 'high' : 'medium')}}"
+  catchtap="noop"
+>
+  <view
+    class="celebration-stage {{celebrationClosing ? 'is-closing' : 'is-open'}} intensity-{{celebration.intensity === 'low' ? 'low' : (celebration.intensity === 'high' ? 'high' : 'medium')}}"
+    catchtap="noop"
+  >
+    <view
+      class="celebration-motion motion-{{celebration.card_motion === 'gentle_float' ? 'gentle-float' : (celebration.card_motion === 'confident_pop' ? 'confident-pop' : (celebration.card_motion === 'calm_glide' ? 'calm-glide' : (celebration.card_motion === 'steady_breathe' ? 'steady-breathe' : (celebration.card_motion === 'cheerful_pop' ? 'cheerful-pop' : (celebration.card_motion === 'chill_breathe' ? 'chill-breathe' : 'standard-float')))))}}"
+    >
+      <view
+        class="celebration-card intensity-{{celebration.intensity === 'low' ? 'low' : (celebration.intensity === 'high' ? 'high' : 'medium')}}"
+      >
+        <view
+          wx:if="{{celebration.visual_image}}"
+          class="celebration-visual"
+        >
+          <image
+            class="celebration-image"
+            src="{{celebration.visual_image}}"
+            mode="aspectFit"
+          />
+        </view>
 
-    <view class="celebration-copy">
-      <text class="celebration-text">{{celebration.copy_text}}</text>
-    </view>
+        <view
+          class="celebration-content {{celebration.visual_image ? '' : 'is-text-only'}}"
+        >
+          <text class="celebration-copy">
+            {{celebration.copy_text || '完成了，就值得被认真庆祝。'}}
+          </text>
 
-    <view class="celebration-actions">
-      <view class="celebration-action-accept" catchtap="onCelebrationClose">
-        <text class="celebration-action-accept-text">✓ 收下庆祝</text>
+          <text
+            wx:if="{{celebration.achievement_hint}}"
+            class="celebration-hint"
+          >
+            {{celebration.achievement_hint}}
+          </text>
+        </view>
+
+        <button
+          class="celebration-close"
+          disabled="{{celebrationClosing}}"
+          bindtap="onCelebrationClose"
+        >
+          收下这次庆祝
+        </button>
       </view>
     </view>
   </view>

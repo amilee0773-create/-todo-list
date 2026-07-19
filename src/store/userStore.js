@@ -31,12 +31,30 @@ const DEFAULT_SETTINGS = {
   message_greeting: false
 }
 
+const RETURN_GAP_MS = 72 * 60 * 60 * 1000
+
 function nowTs() {
   return Date.now()
 }
 
 function isPlainObject(v) {
   return !!v && typeof v === 'object' && !Array.isArray(v)
+}
+
+function normalizeActivityTimestamp(v) {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) return 0
+  return Math.floor(v)
+}
+
+function normalizeReturnCompletionPending(v) {
+  return v === true
+}
+
+function resolveActivityNow(nowTsArg) {
+  if (typeof nowTsArg === 'number' && Number.isFinite(nowTsArg) && nowTsArg >= 0) {
+    return Math.floor(nowTsArg)
+  }
+  return Date.now()
 }
 
 /**
@@ -154,6 +172,8 @@ function createFreshUser() {
     role_name: '',
     color_group: 'sky',
     settings: { ...DEFAULT_SETTINGS },
+    last_active_at: 0,
+    return_completion_pending: false,
     created_at: nowTs(),
     updated_at: nowTs()
   }
@@ -231,6 +251,10 @@ function normalizeIdentity(raw) {
     role_name,
     color_group,
     settings,
+    last_active_at: normalizeActivityTimestamp(base.last_active_at),
+    return_completion_pending: normalizeReturnCompletionPending(
+      base.return_completion_pending
+    ),
     created_at: base.created_at || nowTs(),
     updated_at: base.updated_at || nowTs()
   }
@@ -335,7 +359,11 @@ const userStore = {
       role_id: u.role_id || '',
       role_name: u.role_name || '',
       color_group: u.color_group || 'sky',
-      settings: normalizeSettings(u.settings)
+      settings: normalizeSettings(u.settings),
+      last_active_at: normalizeActivityTimestamp(u.last_active_at),
+      return_completion_pending: normalizeReturnCompletionPending(
+        u.return_completion_pending
+      )
     }
   },
 
@@ -425,9 +453,84 @@ const userStore = {
       ...u,
       storage_version: CURRENT_STORAGE_VERSION,
       settings: merged,
+      last_active_at: normalizeActivityTimestamp(u.last_active_at),
+      return_completion_pending: normalizeReturnCompletionPending(
+        u.return_completion_pending
+      ),
       updated_at: nowTs()
     })
     return merged
+  },
+
+  beginUserActivitySession(nowTsArg) {
+    const resolvedNow = resolveActivityNow(nowTsArg)
+    const draft = readRawUserForMutation()
+    if (!draft.writable) {
+      // fail closed：不可写时不触发欢迎/不暴露无法消费的 pending，也不虚报已写入
+      const u = ensureUser()
+      const previous = normalizeActivityTimestamp(u.last_active_at)
+      return {
+        is_returning: false,
+        previous_last_active_at: previous,
+        last_active_at: previous,
+        return_completion_pending: false
+      }
+    }
+
+    const u = draft.state
+    const previous = normalizeActivityTimestamp(u.last_active_at)
+    const hasValidPrevious = previous > 0 && previous <= resolvedNow
+    const isReturning =
+      hasValidPrevious && resolvedNow - previous >= RETURN_GAP_MS
+    const returnPending =
+      normalizeReturnCompletionPending(u.return_completion_pending) ||
+      isReturning
+
+    writeStorage({
+      ...u,
+      storage_version: CURRENT_STORAGE_VERSION,
+      settings: normalizeSettings(u.settings),
+      last_active_at: resolvedNow,
+      return_completion_pending: returnPending,
+      updated_at: nowTs()
+    })
+
+    return {
+      is_returning: isReturning,
+      previous_last_active_at: previous,
+      last_active_at: resolvedNow,
+      return_completion_pending: returnPending
+    }
+  },
+
+  hasReturnCompletionPending() {
+    const draft = readRawUserForMutation()
+    if (!draft.writable) {
+      return false
+    }
+    return normalizeReturnCompletionPending(
+      draft.state.return_completion_pending
+    )
+  },
+
+  consumeReturnCompletionPending() {
+    const draft = readRawUserForMutation()
+    if (!draft.writable) return false
+
+    const u = draft.state
+    if (normalizeReturnCompletionPending(u.return_completion_pending) !== true) {
+      return false
+    }
+
+    writeStorage({
+      ...u,
+      storage_version: CURRENT_STORAGE_VERSION,
+      settings: normalizeSettings(u.settings),
+      last_active_at: normalizeActivityTimestamp(u.last_active_at),
+      return_completion_pending: false,
+      updated_at: nowTs()
+    })
+    return true
   },
 
   // 用户明确清空：保持既有语义，写入标准新用户（含 storage_version: 1）
@@ -437,3 +540,4 @@ const userStore = {
 }
 
 module.exports = userStore
+module.exports.RETURN_GAP_MS = RETURN_GAP_MS

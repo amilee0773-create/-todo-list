@@ -1,8 +1,34 @@
 const userStore = require('../store/userStore')
 const taskStore = require('../store/taskStore')
-const { getRoleByMbti } = require('../content/roles')
 const { getCopyLibraryMock } = require('../content/copyLibrary')
-const { getAnimationsMock } = require('../content/animations')
+const {
+  getEncouragementStyleDefinition,
+  isSupportedEncouragementStyle,
+  getFinishCopyCatalog,
+  getStyleCardMotion
+} = require('../content/finish-feedback/encouragement-styles/index')
+const chillModeDefinition = require('../content/finish-feedback/chill-mode/index')
+const returningUserDefinition = require('../content/finish-feedback/returning-user/index')
+
+const DEFAULT_MODIFIERS = Object.freeze({
+  encouragement_style: '',
+  chill_mode: false,
+  returning_first_completion: false
+})
+
+const DEFAULT_ENVIRONMENT = Object.freeze({
+  is_night: false
+})
+
+const CARD_MOTION = Object.freeze({
+  standard_float: 'standard_float',
+  gentle_float: 'gentle_float',
+  confident_pop: 'confident_pop',
+  calm_glide: 'calm_glide',
+  steady_breathe: 'steady_breathe',
+  cheerful_pop: 'cheerful_pop',
+  chill_breathe: 'chill_breathe'
+})
 
 function hourOf(ts) {
   try {
@@ -18,26 +44,147 @@ function pickRandom(list) {
   return list[idx]
 }
 
-function resolveScene({ completedTask, completedAtTs }) {
+function createFeedbackResult(overrides) {
+  const src = overrides || {}
+  const rest = Object.assign({}, src)
+  delete rest.modifiers
+  delete rest.environment
+  return {
+    main_scene: 'normal',
+    intensity: 'medium',
+    card_motion: CARD_MOTION.standard_float,
+    visual_image: null,
+    copy_text: '',
+    achievement_hint: '',
+    role_action_id: '',
+    ...rest,
+    modifiers: {
+      ...DEFAULT_MODIFIERS,
+      ...(src.modifiers || {})
+    },
+    environment: {
+      ...DEFAULT_ENVIRONMENT,
+      ...(src.environment || {})
+    }
+  }
+}
+
+function collectCompletionFacts(completedTask) {
+  const completedAtTs = (completedTask && completedTask.completed_at) || Date.now()
   const h = hourOf(completedAtTs)
   const isNight = (h >= 22 && h <= 23) || (h >= 0 && h <= 5)
-  if (isNight) return 'night'
-
-  const isHard = completedTask && completedTask.difficulty === '很难'
-  if (isHard) return 'hard'
-
+  const isHard = Boolean(completedTask && completedTask.difficulty === '很难')
   const isFirst = taskStore.isFirstCompletionTodayBefore(completedAtTs)
-  if (isFirst) return 'first'
+  return {
+    completedTask,
+    completedAtTs,
+    isNight,
+    isHard,
+    isFirst
+  }
+}
 
+function resolveMainScene(facts) {
+  if (facts.isFirst) return 'first_completion'
+  if (facts.isHard) return 'hard_task'
   return 'normal'
 }
 
-function resolveIntensity(scene) {
-  if (scene === 'normal') return 1
-  if (scene === 'first') return 2
-  if (scene === 'hard') return 3
-  if (scene === 'night') return 3
-  return 1
+function resolveModifiers(context) {
+  const ctx = context || {}
+  const rawStyle = typeof ctx.encouragement_style === 'string'
+    ? ctx.encouragement_style
+    : ''
+  const encouragement_style = isSupportedEncouragementStyle(rawStyle)
+    ? getEncouragementStyleDefinition(rawStyle).style_id
+    : ''
+  const chill_mode = ctx.chill_mode === true
+  const returning_first_completion = ctx.returning_first_completion === true
+  return {
+    encouragement_style,
+    chill_mode,
+    returning_first_completion
+  }
+}
+
+function resolveEnvironment(facts) {
+  return {
+    is_night: Boolean(facts.isNight)
+  }
+}
+
+/**
+ * Priority: chill → night → returning first → main_scene energy.
+ */
+function resolveIntensity(main_scene, environment, modifiers) {
+  if (modifiers && modifiers.chill_mode) return 'low'
+  if (environment && environment.is_night) return 'low'
+  if (modifiers && modifiers.returning_first_completion) return 'low'
+  if (main_scene === 'hard_task') return 'high'
+  if (main_scene === 'first_completion') return 'medium'
+  return 'low'
+}
+
+/**
+ * Priority: chill → night → returning first → style motion → main_scene.
+ */
+function resolveCardMotion(main_scene, environment, modifiers) {
+  if (modifiers && modifiers.chill_mode) {
+    return CARD_MOTION.chill_breathe
+  }
+
+  if (environment && environment.is_night) {
+    return CARD_MOTION.gentle_float
+  }
+
+  if (modifiers && modifiers.returning_first_completion) {
+    return CARD_MOTION.gentle_float
+  }
+
+  const styleMotion = getStyleCardMotion(
+    modifiers && modifiers.encouragement_style
+  )
+  if (styleMotion) {
+    return styleMotion
+  }
+
+  if (main_scene === 'hard_task') {
+    return CARD_MOTION.confident_pop
+  }
+  if (main_scene === 'first_completion') {
+    return CARD_MOTION.gentle_float
+  }
+  return CARD_MOTION.standard_float
+}
+
+/**
+ * Copy library legacy keys: normal / first / hard / night.
+ * Main celebration facts win; night copy only applies to ordinary night completions.
+ */
+function resolveCopyLibrarySceneKey(main_scene, environment) {
+  if (main_scene === 'first_completion') return 'first'
+  if (main_scene === 'hard_task') return 'hard'
+  if (environment && environment.is_night) return 'night'
+  return 'normal'
+}
+
+/**
+ * Encouragement / chill / returning finish catalog keys.
+ * first_completion / hard_task win over ordinary night.
+ */
+function resolveStyleCopySceneKey(main_scene, environment) {
+  if (main_scene === 'first_completion') return 'first_completion'
+  if (main_scene === 'hard_task') return 'hard_task'
+  if (environment && environment.is_night) return 'night'
+  return 'normal'
+}
+
+function resolveChillCopySceneKey(main_scene, environment) {
+  return resolveStyleCopySceneKey(main_scene, environment)
+}
+
+function resolveReturningCopySceneKey(main_scene, environment) {
+  return resolveStyleCopySceneKey(main_scene, environment)
 }
 
 function pickCopy({ mbti_type, scene, difficulty_level }) {
@@ -52,83 +199,151 @@ function pickCopy({ mbti_type, scene, difficulty_level }) {
   return pickRandom(candidates) || pickRandom(all.filter(c => c.scene_type === scene)) || pickRandom(all)
 }
 
-function pickAnimation({ scene, intensity, theme_color_group }) {
-  const all = getAnimationsMock()
-  const candidates = all.filter(a => {
-    if (a.scene_type !== scene) return false
-    if (a.intensity_level !== intensity) return false
-    if (a.theme_color_group && a.theme_color_group !== theme_color_group) return false
-    return true
+function resolveMbtiCopyText({ profile, facts, main_scene, environment }) {
+  const libraryScene = resolveCopyLibrarySceneKey(main_scene, environment)
+  const difficulty_level = facts.isHard ? 'hard' : 'any'
+  const pickedCopy = pickCopy({
+    mbti_type: (profile && profile.mbti_type) || 'ANY',
+    scene: libraryScene,
+    difficulty_level
   })
-  return pickRandom(candidates) || pickRandom(all.filter(a => a.scene_type === scene)) || pickRandom(all)
+  return pickedCopy ? pickedCopy.copy_text : '完成了，就值得被认真庆祝。'
 }
 
-function makeAchievementHint(scene, litToday) {
-  if (scene === 'night') return '深夜完成也算数。'
-  if (scene === 'hard') return '困难任务已点亮。'
-  if (scene === 'first') return '今天的第一盏灯亮了。'
-  return litToday >= 3 ? '今天已经点亮好几件小事了。' : '小事被完成，就会慢慢变成底气。'
+/**
+ * Priority: returning → chill → style → MBTI → fallback.
+ * Never concatenate fragments.
+ */
+function resolveCopyText({ profile, facts, main_scene, environment, modifiers }) {
+  if (modifiers && modifiers.returning_first_completion) {
+    const returningScene = resolveReturningCopySceneKey(main_scene, environment)
+    const returningCopy = returningUserDefinition.finish[returningScene]
+    if (typeof returningCopy === 'string' && returningCopy.trim()) {
+      return returningCopy.trim()
+    }
+  }
+
+  if (modifiers && modifiers.chill_mode) {
+    const chillScene = resolveChillCopySceneKey(main_scene, environment)
+    const chillCopy = chillModeDefinition.finish[chillScene]
+    if (typeof chillCopy === 'string' && chillCopy.trim()) {
+      return chillCopy.trim()
+    }
+  }
+
+  const styleScene = resolveStyleCopySceneKey(main_scene, environment)
+  const styleCatalog = getFinishCopyCatalog(
+    modifiers && modifiers.encouragement_style,
+    styleScene
+  )
+  const stylePicked = pickRandom(styleCatalog)
+  if (typeof stylePicked === 'string' && stylePicked.trim()) {
+    return stylePicked.trim()
+  }
+  return resolveMbtiCopyText({ profile, facts, main_scene, environment })
 }
 
-function splitCopyEmphasis(copy_text) {
-  const keys = ['真的很棒', '你真的有力量']
-  const text = copy_text || ''
-  for (let i = 0; i < keys.length; i += 1) {
-    const key = keys[i]
-    const idx = text.indexOf(key)
-    if (idx < 0) continue
+function resolveAchievementHint(main_scene, environment, litToday, modifiers) {
+  if (modifiers && modifiers.returning_first_completion) {
+    const returningScene = resolveReturningCopySceneKey(main_scene, environment)
+    const returningHint = returningUserDefinition.achievement_hint[returningScene]
+    if (typeof returningHint === 'string' && returningHint.trim()) {
+      return returningHint.trim()
+    }
+  }
+
+  if (modifiers && modifiers.chill_mode) {
+    const chillScene = resolveChillCopySceneKey(main_scene, environment)
+    const chillHint = chillModeDefinition.achievement_hint[chillScene]
+    if (typeof chillHint === 'string' && chillHint.trim()) {
+      return chillHint.trim()
+    }
+  }
+
+  if (main_scene === 'first_completion') {
+    return '今天的第一盏灯亮了。'
+  }
+  if (main_scene === 'hard_task') {
+    return '困难任务已点亮。'
+  }
+  if (environment && environment.is_night) {
+    return '深夜完成也算数。'
+  }
+  return litToday >= 3
+    ? '今天已经点亮好几件小事了。'
+    : '小事被完成，就会慢慢变成底气。'
+}
+
+function resolveRoleActionId(main_scene, environment) {
+  if (main_scene === 'first_completion') {
+    return 'role_action_first_placeholder'
+  }
+  if (main_scene === 'hard_task') {
+    return 'role_action_hard_placeholder'
+  }
+  if (environment && environment.is_night) {
+    return 'role_action_night_placeholder'
+  }
+  return 'role_action_normal_placeholder'
+}
+
+function readOptionalContext(input) {
+  if (!input || typeof input !== 'object') return {}
+  if (input.context && typeof input.context === 'object') {
     return {
-      copy_before: text.slice(0, idx),
-      copy_emphasis: key,
-      copy_after: text.slice(idx + key.length)
+      encouragement_style: input.context.encouragement_style,
+      chill_mode: input.context.chill_mode,
+      returning_first_completion: input.context.returning_first_completion
     }
   }
   return {
-    copy_before: text,
-    copy_emphasis: '',
-    copy_after: ''
+    encouragement_style: input.encouragement_style,
+    chill_mode: input.chill_mode,
+    returning_first_completion: input.returning_first_completion
   }
 }
 
-function makeRoleActionIdPlaceholder(scene) {
-  return `role_action_${scene}_placeholder`
-}
+function generateFinishFeedback(input) {
+  const completedTask = input && input.completedTask
+  const optionalContext = readOptionalContext(input)
 
-function generateFinishFeedback({ completedTask }) {
+  const facts = collectCompletionFacts(completedTask)
+  const main_scene = resolveMainScene(facts)
+  const modifiers = resolveModifiers(optionalContext)
+  const environment = resolveEnvironment(facts)
+
   const profile = userStore.getProfile()
-  const role = getRoleByMbti(profile.mbti_type) || null
-  const completedAtTs = (completedTask && completedTask.completed_at) || Date.now()
-
-  const scene = resolveScene({ completedTask, completedAtTs })
-  const intensity = resolveIntensity(scene)
-
-  const theme_color_group = (role && role.color_group) || profile.color_group || 'sky'
-  const role_name = (role && role.role_name) || profile.role_name || '你的角色'
-
-  const difficulty_level = completedTask && completedTask.difficulty === '很难' ? 'hard' : 'any'
-  const pickedCopy = pickCopy({ mbti_type: profile.mbti_type || 'ANY', scene, difficulty_level })
-  const pickedAnim = pickAnimation({ scene, intensity, theme_color_group })
-
   const today = taskStore.todayYMD()
   const litToday = taskStore.countCompletedOnDay(today)
-  const copy_text = pickedCopy ? pickedCopy.copy_text : '完成了，就值得被认真庆祝。'
-  const achievement_hint = makeAchievementHint(scene, litToday)
-  const emphasis = splitCopyEmphasis(copy_text)
 
-  return {
-    animation_id: pickedAnim ? pickedAnim.animation_id : 'a_placeholder',
-    role_action_id: makeRoleActionIdPlaceholder(scene),
-    copy_id: pickedCopy ? pickedCopy.copy_id : 'c_placeholder',
+  const copy_text = resolveCopyText({
+    profile,
+    facts,
+    main_scene,
+    environment,
+    modifiers
+  })
+  const intensity = resolveIntensity(main_scene, environment, modifiers)
+  const card_motion = resolveCardMotion(main_scene, environment, modifiers)
+  const achievement_hint = resolveAchievementHint(
+    main_scene,
+    environment,
+    litToday,
+    modifiers
+  )
+  const role_action_id = resolveRoleActionId(main_scene, environment)
+
+  return createFeedbackResult({
+    main_scene,
+    modifiers,
+    environment,
+    intensity,
+    card_motion,
+    visual_image: null,
     copy_text,
-    copy_before: emphasis.copy_before,
-    copy_emphasis: emphasis.copy_emphasis,
-    copy_after: emphasis.copy_after,
     achievement_hint,
-    button_texts: ['收下这次庆祝', '查看今日进度'],
-    role_name,
-    theme_color_group
-  }
+    role_action_id
+  })
 }
 
 module.exports = generateFinishFeedback
-
