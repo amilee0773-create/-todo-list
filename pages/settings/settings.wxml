@@ -45,6 +45,17 @@
       </view>
     </view>
 
+    <view
+      wx:if="{{isEncouragementMode}}"
+      class="settingRow"
+      bindtap="onGoKnowMbti"
+    >
+      <text class="label">知道自己的 MBTI</text>
+      <view class="settingRowTrailing">
+        <text class="chev">›</text>
+      </view>
+    </view>
+
     <view class="switchRow">
       <text class="label">是否显示完成数据</text>
       <switch checked="{{show_completion_data}}" bindchange="onToggleCompletionData" color="#00FFB9" />

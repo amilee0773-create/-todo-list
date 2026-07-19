@@ -53,6 +53,13 @@ Page({
     wx.navigateTo({ url: '/pages/select/select' })
   },
 
+  onGoKnowMbti() {
+    if (!this.data.isEncouragementMode) return
+    wx.navigateTo({
+      url: '/pages/select/select?focus=mbti&source=profile'
+    })
+  },
+
   onOpenStyleModal() {
     if (!this.data.isEncouragementMode) return
     const styleOptions = this.data.styleOptions || []

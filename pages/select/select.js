@@ -38,7 +38,7 @@ Page({
     meterTicks: Array.from({ length: 9 }, (_, index) => index)
   },
 
-  onLoad() {
+  onLoad(options) {
     const roles = getRolesMock().map(roleViewModel)
     const profile = userStore.getProfile()
     const savedIndex = roles.findIndex(role => role.mbti_type === profile.mbti_type)
@@ -47,6 +47,12 @@ Page({
       ? wx.getWindowInfo()
       : wx.getSystemInfoSync()
     const safeArea = windowInfo.safeArea || null
+
+    // focus=mbti：仅切换本页 UI 到 MBTI 选择，不写入 selection_mode
+    const focusMbti = !!(options && options.focus === 'mbti')
+    const selectMode = focusMbti
+      ? 'mbti'
+      : (profile.selection_mode === 'encouragement_style' ? 'encouragement' : 'mbti')
 
     this._roles = roles
     this._activePosition = initialIndex
@@ -61,7 +67,7 @@ Page({
         : 8,
       encouragementStyles: userStore.getEncouragementStyles(),
       selectedEncouragementStyle: profile.encouragement_style || '',
-      selectMode: profile.selection_mode === 'encouragement_style' ? 'encouragement' : 'mbti'
+      selectMode
     })
     this._renderPosition(initialIndex, true)
   },
