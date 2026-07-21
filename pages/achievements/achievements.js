@@ -54,6 +54,58 @@ function buildStreakView(streakDays) {
   }
 }
 
+const HIDDEN_ACHIEVEMENT_SUMMARY = '等待你的新发现...'
+
+function buildHiddenAchievements(totalDone, streakDays) {
+  const total = Math.max(0, Number(totalDone) || 0)
+  const streak = Math.max(0, Number(streakDays) || 0)
+
+  const defs = [
+    {
+      id: 'first_light',
+      unlocked: total >= 1,
+      unlockedTitle: '初次点亮',
+      unlockedDescription: '你认真完成了第一件小事',
+      lockedClue: '每一件认真完成的小事，都可能带来新的发现...'
+    },
+    {
+      id: 'getting_started',
+      unlocked: total >= 10,
+      unlockedTitle: '渐入佳境',
+      unlockedDescription: '一些小事，已经悄悄连成了线',
+      lockedClue: '一些小事，正在悄悄连成线...'
+    },
+    {
+      id: 'steady_action',
+      unlocked: streak >= 3,
+      unlockedTitle: '连续行动',
+      unlockedDescription: '你的节奏，已经留下了清晰的痕迹',
+      lockedClue: '你的节奏，正在慢慢留下痕迹...'
+    }
+  ]
+
+  return defs.map((item) => {
+    if (item.unlocked) {
+      return {
+        id: item.id,
+        unlocked: true,
+        title: item.unlockedTitle,
+        description: item.unlockedDescription,
+        status: '已发现',
+        clue: ''
+      }
+    }
+    return {
+      id: item.id,
+      unlocked: false,
+      title: '',
+      description: '',
+      status: '',
+      clue: item.lockedClue
+    }
+  })
+}
+
 function resolveContentTopPx() {
   const windowInfo = typeof wx.getWindowInfo === 'function'
     ? wx.getWindowInfo()
@@ -78,11 +130,13 @@ Page({
     lit_total: 0,
     lit_today: 0,
     show_completion_data: true,
-    chill_mode: false,
     contentTopPx: 88,
     streakDays: 0,
     streakDisplay: '从今天开始',
-    streakMessage: '今天也可以成为新的开始'
+    streakMessage: '今天也可以成为新的开始',
+    hiddenAchievementsExpanded: false,
+    hiddenAchievements: [],
+    hiddenAchievementSummary: HIDDEN_ACHIEVEMENT_SUMMARY
   },
 
   onLoad() {
@@ -105,16 +159,25 @@ Page({
 
     const today_ymd = taskStore.todayYMD()
     const settings = profile.settings || userStore.getSettings()
+    const lit_total = taskStore.countCompletedTotal()
     const streakView = buildStreakView(taskStore.getCurrentLitStreakDays())
+    const hiddenAchievements = buildHiddenAchievements(lit_total, streakView.streakDays)
 
     this.setData({
-      lit_total: taskStore.countCompletedTotal(),
+      lit_total,
       lit_today: taskStore.countCompletedOnDay(today_ymd),
       show_completion_data: settings.show_completion_data !== false,
-      chill_mode: !!settings.chill_mode,
       streakDays: streakView.streakDays,
       streakDisplay: streakView.streakDisplay,
-      streakMessage: streakView.streakMessage
+      streakMessage: streakView.streakMessage,
+      hiddenAchievements,
+      hiddenAchievementSummary: HIDDEN_ACHIEVEMENT_SUMMARY
+    })
+  },
+
+  onToggleHiddenAchievements() {
+    this.setData({
+      hiddenAchievementsExpanded: !this.data.hiddenAchievementsExpanded
     })
   },
 
@@ -126,9 +189,5 @@ Page({
     const today_ymd = taskStore.todayYMD()
     const tasks = taskStore.listCompletedOnDay(today_ymd)
     showLitListModal('今日已点亮', buildCompletedListContent(tasks))
-  },
-
-  onTapChillMode() {
-    wx.switchTab({ url: '/pages/settings/settings' })
   }
 })

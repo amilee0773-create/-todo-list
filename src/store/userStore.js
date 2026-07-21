@@ -27,8 +27,7 @@ const DEFAULT_SETTINGS = {
   animation_intensity: '中',
   show_completion_data: true,
   chill_mode: false,
-  energy_state: '普通',
-  message_greeting: false
+  energy_state: '普通'
 }
 
 const RETURN_GAP_MS = 72 * 60 * 60 * 1000
@@ -149,10 +148,7 @@ function normalizeSettings(raw) {
       : DEFAULT_SETTINGS.chill_mode,
     energy_state: ENERGY_STATE_LIST.includes(s.energy_state)
       ? s.energy_state
-      : DEFAULT_SETTINGS.energy_state,
-    message_greeting: typeof s.message_greeting === 'boolean'
-      ? s.message_greeting
-      : DEFAULT_SETTINGS.message_greeting
+      : DEFAULT_SETTINGS.energy_state
   }
 }
 

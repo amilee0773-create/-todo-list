@@ -245,34 +245,40 @@ page {
   word-break: break-word;
 }
 
-/* ── 第三层：2×2 轻量成就 ── */
-.miniGrid {
+/* ── 第三层：隐藏成就横向宽卡 ── */
+.hiddenAchievementCard {
   position: relative;
   z-index: 1;
   margin-top: 20rpx;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  row-gap: 16rpx;
-}
-
-.miniCard {
-  width: calc(50% - 8rpx);
   box-sizing: border-box;
-  min-height: 148rpx;
-  padding: 24rpx 20rpx 20rpx;
+  width: 100%;
+  padding: 28rpx 44rpx 26rpx;
   border-radius: 70rpx;
   background: rgba(255, 255, 255, 0.045);
   border: 1rpx solid rgba(247, 250, 248, 0.08);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
+  align-items: stretch;
+  text-align: left;
 }
 
-.miniCard.tappable:active {
+.hiddenAchievementHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.hiddenAchievementHeader.tappable:active {
   opacity: 0.9;
+}
+
+.hiddenAchievementHeaderText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .miniTitle {
@@ -281,24 +287,82 @@ page {
   font-weight: 600;
   color: #F7FAF8;
   line-height: 1.35;
-  text-align: center;
+  text-align: left;
 }
 
 .miniStatus {
   display: block;
-  margin-top: 18rpx;
+  margin-top: 14rpx;
   font-size: 22rpx;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.58);
   line-height: 1.3;
+  text-align: left;
+}
+
+.hiddenAchievementChevron {
+  flex-shrink: 0;
+  width: 40rpx;
   text-align: center;
+  font-size: 36rpx;
+  font-weight: 500;
+  color: #00FFB9;
+  line-height: 1;
+  transform: rotate(0deg);
+  transition: transform 0.18s ease;
 }
 
-.miniStatus.is-on {
-  color: #75FBBE;
-  font-size: 20rpx;
+.hiddenAchievementChevron.is-expanded {
+  transform: rotate(90deg);
 }
 
-.miniStatus.is-off {
+.hiddenAchievementList {
+  margin-top: 20rpx;
+  padding-top: 8rpx;
+  border-top: 1rpx solid rgba(247, 250, 248, 0.08);
+}
+
+.hiddenAchievementItem {
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid rgba(247, 250, 248, 0.06);
+}
+
+.hiddenAchievementItem:last-child {
+  border-bottom: none;
+  padding-bottom: 4rpx;
+}
+
+.hiddenAchievementItemTitle {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #F7FAF8;
+  line-height: 1.35;
+}
+
+.hiddenAchievementItemDesc {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  font-weight: 400;
   color: rgba(255, 255, 255, 0.58);
+  line-height: 1.45;
+}
+
+.hiddenAchievementItemStatus {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  font-weight: 500;
+  color: #00FFB9;
+  line-height: 1.3;
+}
+
+.hiddenAchievementItemClue {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 400;
+  color: rgba(247, 250, 248, 0.52);
+  line-height: 1.55;
+  word-break: break-word;
 }

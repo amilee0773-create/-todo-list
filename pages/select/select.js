@@ -10,6 +10,11 @@ const {
 
 const HOME_TAB_URL = '/pages/home/home'
 
+function resolveDefaultMbtiIndex(roles) {
+  const intjIndex = roles.findIndex(role => role.mbti_type === 'INTJ')
+  return intjIndex >= 0 ? intjIndex : 0
+}
+
 function roleViewModel(role) {
   const keywords = Array.isArray(role.visual_keywords)
     ? role.visual_keywords.slice(0, 2).join(' · ')
@@ -42,7 +47,7 @@ Page({
     const roles = getRolesMock().map(roleViewModel)
     const profile = userStore.getProfile()
     const savedIndex = roles.findIndex(role => role.mbti_type === profile.mbti_type)
-    const initialIndex = savedIndex >= 0 ? savedIndex : 1
+    const initialIndex = savedIndex >= 0 ? savedIndex : resolveDefaultMbtiIndex(roles)
     const windowInfo = typeof wx.getWindowInfo === 'function'
       ? wx.getWindowInfo()
       : wx.getSystemInfoSync()

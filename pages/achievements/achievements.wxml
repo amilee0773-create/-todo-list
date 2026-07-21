@@ -42,23 +42,28 @@
     </view>
   </view>
 
-  <!-- 第三层：四个轻量成就 2×2 -->
-  <view class="miniGrid">
-    <view class="miniCard">
-      <text class="miniTitle">休息日保护</text>
-      <text class="miniStatus">未设置</text>
+  <!-- 第三层：隐藏成就 -->
+  <view class="hiddenAchievementCard {{hiddenAchievementsExpanded ? 'is-expanded' : ''}}">
+    <view class="hiddenAchievementHeader tappable" bindtap="onToggleHiddenAchievements">
+      <view class="hiddenAchievementHeaderText">
+        <text class="miniTitle">隐藏成就</text>
+        <text class="miniStatus">{{hiddenAchievementSummary}}</text>
+      </view>
+      <text class="hiddenAchievementChevron {{hiddenAchievementsExpanded ? 'is-expanded' : ''}}">›</text>
     </view>
-    <view class="miniCard tappable" bindtap="onTapChillMode">
-      <text class="miniTitle">佛系模式</text>
-      <text class="miniStatus {{chill_mode ? 'is-on' : 'is-off'}}">{{chill_mode ? '已开启' : '已关闭'}}</text>
-    </view>
-    <view class="miniCard">
-      <text class="miniTitle">欢迎回来</text>
-      <text class="miniStatus">未设置</text>
-    </view>
-    <view class="miniCard">
-      <text class="miniTitle">隐藏成就</text>
-      <text class="miniStatus">尚未发现</text>
+    <view wx:if="{{hiddenAchievementsExpanded}}" class="hiddenAchievementList">
+      <view
+        wx:for="{{hiddenAchievements}}"
+        wx:key="id"
+        class="hiddenAchievementItem {{item.unlocked ? 'is-unlocked' : 'is-locked'}}"
+      >
+        <block wx:if="{{item.unlocked}}">
+          <text class="hiddenAchievementItemTitle">{{item.title}}</text>
+          <text class="hiddenAchievementItemDesc">{{item.description}}</text>
+          <text class="hiddenAchievementItemStatus">{{item.status}}</text>
+        </block>
+        <text wx:else class="hiddenAchievementItemClue">{{item.clue}}</text>
+      </view>
     </view>
   </view>
 </view>

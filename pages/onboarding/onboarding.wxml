@@ -1,11 +1,40 @@
 <view class="onboarding-page">
   <view class="onboarding-stage">
     <view class="onboarding-card">
-      <view class="hero-stage"></view>
+      <view
+        wx:if="{{!onboardingVideoError}}"
+        class="onboardingHeroMedia"
+        aria-hidden="true"
+      >
+        <video
+          wx:if="{{onboardingVideoSrc}}"
+          id="onboardingHeroVideo"
+          class="onboardingHeroVideo"
+          src="{{onboardingVideoSrc}}"
+          autoplay="{{true}}"
+          loop="{{true}}"
+          muted="{{true}}"
+          controls="{{false}}"
+          show-center-play-btn="{{false}}"
+          show-play-btn="{{false}}"
+          show-fullscreen-btn="{{false}}"
+          show-mute-btn="{{false}}"
+          show-progress="{{false}}"
+          enable-progress-gesture="{{false}}"
+          enable-play-gesture="{{false}}"
+          object-fit="contain"
+          bindloadedmetadata="onOnboardingVideoLoadedMetadata"
+          binderror="onOnboardingVideoError"
+        ></video>
+        <view
+          wx:elif="{{onboardingVideoLoading}}"
+          class="onboardingHeroPlaceholder"
+        ></view>
+      </view>
 
       <view class="content-group">
-        <text class="title">点亮灵感\n让想法发光</text>
-        <text class="description">记录每一个闪而过的念头\n让灵感被看见，让创造发生</text>
+        <text class="title">记录想完成的小事</text>
+        <text class="description">让点亮被认真看见</text>
 
         <button
           class="start-button"

@@ -39,8 +39,7 @@
       bindtap="onOpenStyleModal"
     >
       <text class="label">修改鼓励风格</text>
-      <view class="pickerInline">
-        <text class="chip">{{encouragement_style}}</text>
+      <view class="settingRowTrailing">
         <text class="chev">›</text>
       </view>
     </view>
@@ -50,7 +49,7 @@
       class="settingRow"
       bindtap="onGoKnowMbti"
     >
-      <text class="label">知道自己的 MBTI</text>
+      <text class="label">选择我的 MBTI</text>
       <view class="settingRowTrailing">
         <text class="chev">›</text>
       </view>
@@ -61,14 +60,9 @@
       <switch checked="{{show_completion_data}}" bindchange="onToggleCompletionData" color="#00FFB9" />
     </view>
 
-    <view class="switchRow">
+    <view class="switchRow switchRow--last">
       <text class="label">是否开启佛系模式</text>
       <switch checked="{{chill_mode}}" bindchange="onToggleChillMode" color="#00FFB9" />
-    </view>
-
-    <view class="switchRow switchRow--last">
-      <text class="label">消息问候</text>
-      <switch checked="{{message_greeting}}" bindchange="onToggleMessageGreeting" color="#00FFB9" />
     </view>
   </view>
 
@@ -110,6 +104,39 @@
           aria-label="确认"
         >
           <text class="styleModalConfirm">确认</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view
+    wx:if="{{showClearDataConfirm}}"
+    class="clearConfirmMask"
+    catchtouchmove="preventClearModalTouch"
+    catchtap="preventClearModalTouch"
+  >
+    <view class="clearConfirmDialog" catchtap="preventClearModalTouch">
+      <view class="clearConfirmBody">
+        <text class="clearConfirmTitle">确认清空本地数据？</text>
+        <text class="clearConfirmDescription">会清除当前人格、设置与任务记录，然后回到开始页。</text>
+      </view>
+      <view class="clearConfirmActions">
+        <view
+          class="clearConfirmButton clearConfirmButton--cancel"
+          catchtap="onCancelClearLocalData"
+          aria-role="button"
+          aria-label="取消"
+        >
+          <text class="clearConfirmButtonText">取消</text>
+        </view>
+        <view class="clearConfirmVdivider" aria-hidden="true"></view>
+        <view
+          class="clearConfirmButton clearConfirmButton--danger {{isClearingLocalData ? 'is-disabled' : ''}}"
+          catchtap="onConfirmClearLocalData"
+          aria-role="button"
+          aria-label="确认清空"
+        >
+          <text class="clearConfirmButtonText clearConfirmButtonText--danger">确认清空</text>
         </view>
       </view>
     </view>

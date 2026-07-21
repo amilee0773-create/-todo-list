@@ -9,12 +9,13 @@ Page({
     role_name: '',
     show_completion_data: true,
     chill_mode: false,
-    message_greeting: false,
     styleOptions: [],
     showStyleModal: false,
     pendingStyleIndex: -1,
     pendingStyleValue: '',
-    canConfirmStyle: false
+    canConfirmStyle: false,
+    showClearDataConfirm: false,
+    isClearingLocalData: false
   },
 
   onShow() {
@@ -44,7 +45,6 @@ Page({
       role_name: profile.role_name || '',
       show_completion_data: !!settings.show_completion_data,
       chill_mode: !!settings.chill_mode,
-      message_greeting: !!settings.message_greeting,
       styleOptions
     })
   },
@@ -128,25 +128,27 @@ Page({
     this.setData({ chill_mode })
   },
 
-  onToggleMessageGreeting(e) {
-    const message_greeting = !!(e.detail && e.detail.value)
-    userStore.updateSettings({ message_greeting })
-    this.setData({ message_greeting })
+  onClearLocalData() {
+    this.setData({
+      showClearDataConfirm: true,
+      isClearingLocalData: false
+    })
   },
 
-  onClearLocalData() {
-    wx.showModal({
-      title: '确认清空本地数据？',
-      content: '会清除当前人格、设置与任务记录，然后回到开始页。',
-      cancelText: '取消',
-      confirmText: '确认清空',
-      success(res) {
-        if (res.confirm) {
-          wx.removeStorageSync('local_user')
-          wx.removeStorageSync('local_tasks_local_user')
-          wx.reLaunch({ url: '/pages/onboarding/onboarding' })
-        }
-      }
+  onCancelClearLocalData() {
+    this.setData({
+      showClearDataConfirm: false,
+      isClearingLocalData: false
     })
-  }
+  },
+
+  onConfirmClearLocalData() {
+    if (this.data.isClearingLocalData) return
+    this.setData({ isClearingLocalData: true })
+    wx.removeStorageSync('local_user')
+    wx.removeStorageSync('local_tasks_local_user')
+    wx.reLaunch({ url: '/pages/onboarding/onboarding' })
+  },
+
+  preventClearModalTouch() {}
 })

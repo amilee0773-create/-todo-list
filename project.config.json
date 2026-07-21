@@ -2,7 +2,7 @@
   "miniprogramRoot": ".",
   "projectname": "情绪正反馈型ToDo小程序",
   "description": "情绪正反馈型待办（MVP 骨架 v0.1.1）",
-  "appid": "wx1f6f8f2f97d16cfe",
+  "appid": "wx1d1a9a074274d08e",
   "setting": {
     "urlCheck": true,
     "es6": true,
