@@ -1,8 +1,4 @@
-/* 悬浮庆祝卡牌：遮罩 / 入退场 / 稳定悬浮 三层分离
- * intensity → overlay 深度、stage 入场、card 光感
- * card_motion → celebration-motion 稳定悬浮性格（不与 backdrop-filter 同节点）
- */
-
+/* 白色视觉 V1.0 · L1 平面组件；仅标注的 L2 面板使用柔和投影。 */
 .celebration-overlay {
   position: fixed;
   left: 0;
@@ -15,20 +11,20 @@
   justify-content: center;
   padding: 48rpx 32rpx;
   box-sizing: border-box;
-  background: rgba(3, 7, 6, 0.66);
+  background: var(--color-overlay);
   opacity: 0;
 }
 
 .celebration-overlay.intensity-low {
-  background: rgba(3, 7, 6, 0.56);
+  background: var(--color-overlay-soft);
 }
 
 .celebration-overlay.intensity-medium {
-  background: rgba(3, 7, 6, 0.66);
+  background: var(--color-overlay);
 }
 
 .celebration-overlay.intensity-high {
-  background: rgba(3, 7, 6, 0.72);
+  background: var(--color-overlay-strong);
 }
 
 .celebration-overlay.is-open {
@@ -101,36 +97,31 @@
   width: 100%;
   padding: 40rpx 36rpx 28rpx;
   box-sizing: border-box;
-  border-radius: 36rpx;
-  color: #F7FAF8;
-  background: rgba(9, 15, 13, 0.88);
-  border: 1rpx solid rgba(0, 255, 185, 0.28);
-  box-shadow:
-    0 28rpx 80rpx rgba(0, 0, 0, 0.46),
-    0 0 42rpx rgba(0, 255, 185, 0.10);
-  backdrop-filter: blur(18px) saturate(112%);
-  -webkit-backdrop-filter: blur(18px) saturate(112%);
+  border-radius: var(--radius-floating);
+  color: var(--color-text-primary);
+  background: var(--color-surface-white);
+  border: 1rpx solid var(--color-border);
+  box-shadow: var(--shadow-card-rest);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: var(--color-card-edge);
+  outline: 1px solid var(--color-card-edge);
+  outline-offset: -1px;
 }
 
 .celebration-card.intensity-low {
-  border-color: rgba(0, 255, 185, 0.18);
-  box-shadow:
-    0 28rpx 80rpx rgba(0, 0, 0, 0.46),
-    0 0 42rpx rgba(0, 255, 185, 0.05);
+  border-color: var(--color-card-edge);
+  box-shadow: var(--shadow-card-rest);
 }
 
 .celebration-card.intensity-medium {
-  border-color: rgba(0, 255, 185, 0.28);
-  box-shadow:
-    0 28rpx 80rpx rgba(0, 0, 0, 0.46),
-    0 0 42rpx rgba(0, 255, 185, 0.10);
+  border-color: var(--color-card-edge);
+  box-shadow: var(--shadow-card-rest);
 }
 
 .celebration-card.intensity-high {
-  border-color: rgba(0, 255, 185, 0.37);
-  box-shadow:
-    0 28rpx 80rpx rgba(0, 0, 0, 0.46),
-    0 0 42rpx rgba(0, 255, 185, 0.16);
+  border-color: var(--color-card-edge);
+  box-shadow: var(--shadow-card-rest);
 }
 
 .celebration-visual {
@@ -138,9 +129,12 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 280rpx;
-  margin-bottom: 24rpx;
+  height: 360rpx;
+  margin-bottom: 20rpx;
   overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-white);
+  box-shadow: none;
 }
 
 .celebration-image {
@@ -169,7 +163,7 @@
   width: 100%;
   font-size: 34rpx;
   font-weight: 500;
-  color: #F7FAF8;
+  color: var(--color-text-primary);
   line-height: 1.65;
   text-align: center;
   word-break: break-word;
@@ -181,7 +175,7 @@
   margin-top: 18rpx;
   font-size: 24rpx;
   font-weight: 400;
-  color: rgba(0, 255, 185, 0.72);
+  color: var(--color-text-secondary);
   line-height: 1.55;
   text-align: center;
   word-break: break-word;
@@ -192,14 +186,15 @@
   padding: 22rpx 20rpx;
   width: 100%;
   box-sizing: border-box;
-  border-radius: 20rpx;
-  border: 1rpx solid rgba(0, 255, 185, 0.42);
-  background: rgba(0, 255, 185, 0.14);
-  color: #00FFB9;
+  border-radius: var(--radius-control);
+  border: 1rpx solid var(--color-border);
+  background: var(--color-control-dark);
+  color: var(--color-control-light);
   font-size: 28rpx;
   font-weight: 500;
   line-height: 1.3;
   text-align: center;
+  border-color: var(--color-control-dark);
 }
 
 .celebration-close::after {
@@ -208,6 +203,8 @@
 
 .celebration-close[disabled] {
   opacity: 0.55;
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
 }
 
 @keyframes celOverlayIn {

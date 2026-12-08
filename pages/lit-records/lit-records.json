@@ -1,7 +1,7 @@
 {
   "navigationBarTitleText": "点亮记录",
-  "navigationBarBackgroundColor": "#080B0A",
-  "navigationBarTextStyle": "white",
-  "backgroundColor": "#080B0A",
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#FFFFFF",
   "backgroundTextStyle": "dark"
 }

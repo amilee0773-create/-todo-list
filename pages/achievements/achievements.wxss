@@ -1,35 +1,40 @@
+@import "../../styles/companion-page.wxss";
+/* 复用首页材质：核心卡片凸起，次级容器内凹，文字与内容条目平面。 */
 page {
-  background-color: #080B0A;
-  background: #080B0A;
+  background: var(--color-page-bg);
 }
 
 .screen {
   position: relative;
   min-height: 100vh;
   box-sizing: border-box;
-  /* padding-top 由胶囊 bottom + 间距在页面内联样式写入；左右与底部保持原值 */
-  padding-right: 28rpx;
+  padding-right: 32rpx;
   padding-bottom: calc(244rpx + env(safe-area-inset-bottom));
-  padding-left: 28rpx;
-  background: #080B0A;
+  padding-left: 32rpx;
+  background: var(--color-page-bg);
   overflow: hidden;
 }
 
-/* ── 第一层：累计完成主卡 ── */
 .hero {
   position: relative;
   z-index: 1;
   box-sizing: border-box;
-  min-height: 304rpx;
-  border-radius: 70rpx;
-  padding: 40rpx 44rpx 38rpx;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1rpx solid rgba(247, 250, 248, 0.10);
-  box-shadow: inset 0 1rpx 0 rgba(247, 250, 248, 0.06);
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
+  min-height: 280rpx;
+  border-radius: var(--radius-floating);
+  padding: 32rpx 36rpx 36rpx;
+  background: var(--color-surface-white);
+  border: 1rpx solid transparent;
+  box-shadow: var(--shadow-neu-raised);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   display: flex;
   flex-direction: column;
+  border-color: transparent;
+  outline: none;
+  outline-offset: -1px;
+  transition: box-shadow var(--duration-card-state) ease,
+    outline-color var(--duration-card-state) ease,
+    border-color var(--duration-card-state) ease;
 }
 
 .heroBody {
@@ -67,7 +72,6 @@ page {
 
 .heroLeftRowBot {
   flex-shrink: 0;
-  /* 对齐 heroAction：上下 padding 8rpx + 24rpx×1.3 行高 */
   min-height: 48rpx;
 }
 
@@ -83,8 +87,8 @@ page {
 .heroEyebrow {
   display: block;
   font-size: 22rpx;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.58);
+  font-weight: 600;
+  color: var(--color-text-primary);
   letter-spacing: 1rpx;
   line-height: 1.35;
   white-space: nowrap;
@@ -98,19 +102,21 @@ page {
   justify-content: center;
   min-height: 48rpx;
   padding: 0 18rpx;
-  border-radius: 999rpx;
-  background: rgba(0, 255, 185, 0.10);
-  border: 1rpx solid rgba(117, 251, 190, 0.28);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  border: 1rpx solid transparent;
+  box-shadow: var(--shadow-neu-control-inset);
 }
 
 .todayPill.tappable:active {
-  opacity: 0.86;
+  opacity: 1;
+  box-shadow: var(--shadow-neu-control-raised);
 }
 
 .todayPillText {
   font-size: 20rpx;
   font-weight: 500;
-  color: #00FFB9;
+  color: var(--color-text-primary);
   line-height: 1.2;
   text-align: center;
   white-space: nowrap;
@@ -118,18 +124,18 @@ page {
 
 .heroNum {
   display: block;
-  font-size: 84rpx;
+  font-size: 112rpx;
   font-weight: 600;
-  color: #00FFB9;
-  line-height: 0.95;
-  letter-spacing: -2rpx;
+  color: var(--color-text-primary);
+  line-height: 1;
+  letter-spacing: -4rpx;
 }
 
 .heroCaption {
   display: block;
   font-size: 22rpx;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.58);
+  font-weight: 400;
+  color: var(--color-text-secondary);
   line-height: 1.35;
   white-space: nowrap;
 }
@@ -137,9 +143,9 @@ page {
 .heroAction {
   display: inline-block;
   padding: 8rpx 0;
-  font-size: 24rpx;
-  font-weight: 600;
-  color: #00FFB9;
+  font-size: 20rpx;
+  font-weight: 500;
+  color: var(--color-text-primary);
   line-height: 1.3;
   white-space: nowrap;
   text-align: right;
@@ -157,26 +163,30 @@ page {
 .dimNote {
   margin-top: 20rpx;
   font-size: 22rpx;
-  color: rgba(247, 250, 248, 0.48);
+  color: var(--color-text-secondary);
   line-height: 1.7;
 }
 
-/* ── 第二层：连续记录重点卡 ── */
 .focusCard {
   position: relative;
   z-index: 1;
-  margin-top: 24rpx;
-  border-radius: 70rpx;
-  padding: 28rpx 44rpx 26rpx;
-  background: rgba(255, 255, 255, 0.055);
-  border: 1rpx solid rgba(247, 250, 248, 0.09);
-  box-shadow: inset 0 1rpx 0 rgba(247, 250, 248, 0.05);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  margin-top: 28rpx;
+  border-radius: var(--radius-floating);
+  padding: 28rpx 32rpx;
+  background: var(--color-surface-white);
+  border: 1rpx solid transparent;
+  box-shadow: var(--shadow-neu-inset);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: box-shadow var(--duration-elevate) ease;
+  border-color: transparent;
 }
 
 .focusCard.tappable:active {
-  opacity: 0.9;
+  opacity: 1;
+  outline: none;
+  outline-offset: -1px;
+  box-shadow: var(--shadow-neu-inset);
 }
 
 .focusBody {
@@ -196,15 +206,15 @@ page {
 
 .focusTitle {
   display: block;
-  font-size: 30rpx;
+  font-size: 28rpx;
   font-weight: 600;
-  color: #F7FAF8;
+  color: var(--color-text-primary);
   line-height: 1.35;
 }
 
 .focusStreakWrap {
   flex-shrink: 0;
-  width: 168rpx;
+  width: 148rpx;
   min-height: 88rpx;
   display: flex;
   align-items: center;
@@ -218,48 +228,55 @@ page {
   text-align: center;
   font-size: 26rpx;
   font-weight: 500;
-  color: #00FFB9;
+  color: var(--color-text-primary);
   line-height: 1.35;
   white-space: nowrap;
 }
 
 .focusStreak.is-count {
-  font-size: 32rpx;
+  font-size: 40rpx;
   font-weight: 600;
-  color: #00FFB9;
+  color: var(--color-text-primary);
 }
 
 .focusStreak.is-soft {
   font-size: 24rpx;
   font-weight: 500;
-  color: #00FFB9;
+  color: var(--color-text-primary);
 }
 
 .focusText {
   display: block;
   margin-top: 14rpx;
   font-size: 22rpx;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.58);
+  font-weight: 400;
+  color: var(--color-text-secondary);
   line-height: 1.65;
   word-break: break-word;
 }
 
-/* ── 第三层：隐藏成就横向宽卡 ── */
 .hiddenAchievementCard {
   position: relative;
   z-index: 1;
-  margin-top: 20rpx;
+  margin-top: 28rpx;
   box-sizing: border-box;
   width: 100%;
-  padding: 28rpx 44rpx 26rpx;
-  border-radius: 70rpx;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1rpx solid rgba(247, 250, 248, 0.08);
+  padding: 28rpx 32rpx;
+  border-radius: var(--radius-floating);
+  background: var(--color-surface-white);
+  border: 1rpx solid transparent;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   text-align: left;
+  box-shadow: var(--shadow-neu-raised);
+  transition: box-shadow var(--duration-card-state) ease,
+    outline-color var(--duration-card-state) ease,
+    border-color var(--duration-card-state) ease,
+    transform var(--duration-card-state) ease;
+  border-color: transparent;
+  outline: none;
+  outline-offset: -1px;
 }
 
 .hiddenAchievementHeader {
@@ -270,7 +287,13 @@ page {
 }
 
 .hiddenAchievementHeader.tappable:active {
-  opacity: 0.9;
+  opacity: 1;
+}
+
+.hiddenAchievementCard:active {
+  box-shadow: var(--shadow-neu-inset);
+  outline-color: transparent;
+  transform: none;
 }
 
 .hiddenAchievementHeaderText {
@@ -283,9 +306,9 @@ page {
 
 .miniTitle {
   display: block;
-  font-size: 30rpx;
+  font-size: 28rpx;
   font-weight: 600;
-  color: #F7FAF8;
+  color: var(--color-text-primary);
   line-height: 1.35;
   text-align: left;
 }
@@ -294,9 +317,9 @@ page {
   display: block;
   margin-top: 14rpx;
   font-size: 22rpx;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.58);
-  line-height: 1.3;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
   text-align: left;
 }
 
@@ -306,7 +329,7 @@ page {
   text-align: center;
   font-size: 36rpx;
   font-weight: 500;
-  color: #00FFB9;
+  color: var(--color-text-primary);
   line-height: 1;
   transform: rotate(0deg);
   transition: transform 0.18s ease;
@@ -318,13 +341,13 @@ page {
 
 .hiddenAchievementList {
   margin-top: 20rpx;
-  padding-top: 8rpx;
-  border-top: 1rpx solid rgba(247, 250, 248, 0.08);
+  padding-top: 12rpx;
+  border-top: 0;
 }
 
 .hiddenAchievementItem {
-  padding: 18rpx 0;
-  border-bottom: 1rpx solid rgba(247, 250, 248, 0.06);
+  padding: 20rpx 0;
+  border-bottom: 0;
 }
 
 .hiddenAchievementItem:last-child {
@@ -336,7 +359,7 @@ page {
   display: block;
   font-size: 26rpx;
   font-weight: 600;
-  color: #F7FAF8;
+  color: var(--color-text-primary);
   line-height: 1.35;
 }
 
@@ -345,7 +368,7 @@ page {
   margin-top: 8rpx;
   font-size: 22rpx;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.58);
+  color: var(--color-text-secondary);
   line-height: 1.45;
 }
 
@@ -354,7 +377,7 @@ page {
   margin-top: 8rpx;
   font-size: 20rpx;
   font-weight: 500;
-  color: #00FFB9;
+  color: var(--color-text-primary);
   line-height: 1.3;
 }
 
@@ -362,7 +385,28 @@ page {
   display: block;
   font-size: 22rpx;
   font-weight: 400;
-  color: rgba(247, 250, 248, 0.52);
+  color: var(--color-text-secondary);
   line-height: 1.55;
   word-break: break-word;
+}
+
+.hiddenAchievementCard.is-expanded {
+  border-color: transparent;
+  outline-color: transparent;
+  box-shadow: var(--shadow-neu-inset);
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero:hover { box-shadow: var(--shadow-neu-raised); }
+  .hiddenAchievementCard:not(.is-expanded):hover {
+    outline-color: transparent;
+    box-shadow: var(--shadow-neu-raised);
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hiddenAchievementCard { transition: none; }
+  .hiddenAchievementCard:active,
+  .hiddenAchievementCard.is-expanded,
+  .hiddenAchievementCard:not(.is-expanded):hover { transform: none; }
 }

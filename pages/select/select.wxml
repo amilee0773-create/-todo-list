@@ -63,7 +63,15 @@
           <text class="role-name">{{item.displayName}}</text>
           <text class="role-subtitle">{{item.displaySubtitle}}</text>
         </view>
-        <view class="role-cover" aria-hidden="true"></view>
+        <view class="role-cover" aria-hidden="true">
+          <view class="role-ip-frame role-ip-frame--{{item.mbti_type}}">
+            <image
+              class="role-ip-source role-ip-source--{{item.mbti_type}}"
+              src="/ip-6/{{item.mbti_type}}.png"
+              mode="widthFix"
+            ></image>
+          </view>
+        </view>
       </view>
     </view>
   </view>
@@ -79,6 +87,7 @@
   <view class="selection-dock" style="bottom: calc({{bottomInset}}px + 10rpx);">
     <view class="dock-text-zone">
       <view class="dock-copy">
+        <text class="dock-caption">当前陪伴角色</text>
         <text class="dock-name">{{selectedRole.displayName}}</text>
       </view>
     </view>

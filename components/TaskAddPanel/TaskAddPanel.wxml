@@ -80,7 +80,7 @@
           indicator-class="add-picker-indicator-none"
           indicator-style="height: 72rpx; background: transparent; border: none; border-width: 0; border-top: none; border-bottom: none; border-color: transparent; box-shadow: none;"
           mask-class="add-picker-mask-soft"
-          mask-style="background: linear-gradient(180deg, rgba(8,11,10,0.52) 0%, rgba(8,11,10,0) 48%), linear-gradient(0deg, rgba(8,11,10,0.52) 0%, rgba(8,11,10,0) 48%);"
+          mask-style="background: linear-gradient(180deg, var(--color-surface) 0%, transparent 48%), linear-gradient(0deg, var(--color-surface) 0%, transparent 48%);"
           bindchange="onAddPickerViewChange"
           bindpickend="onAddPickerPickEnd"
         >

@@ -1,4 +1,4 @@
-/* Onboarding · 纯黑底 + 猫爪循环视频 + 纵向文案 + select 同系薄荷胶囊按钮 */
+/* 受保护的开启动画：黑底、视频与布局原样保留；仅 CTA 静态材质迁移。 */
 
 page {
   width: 100%;
@@ -126,20 +126,18 @@ page {
   margin: 0;
 }
 
-/* CTA — .dock-confirm::before 面材 + .role-card::before 空间阴影 */
+/* 黑底动画区域之外的平面白色 CTA。 */
 .start-button::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  border: 1rpx solid rgba(255, 255, 255, 0.20);
+  border: 1rpx solid transparent;
   border-right-width: 1rpx;
   border-bottom-width: 1rpx;
   border-radius: 999rpx;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%) bottom center / 66% 5rpx no-repeat,
-    rgba(0, 255, 185, 0.98);
-  box-shadow: 0 16rpx 36rpx rgba(0, 0, 0, 0.24);
+  background: var(--color-control-light);
+  box-shadow: none;
   filter: none;
   opacity: 1;
 }

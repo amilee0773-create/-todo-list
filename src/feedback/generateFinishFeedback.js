@@ -30,6 +30,14 @@ const CARD_MOTION = Object.freeze({
   chill_breathe: 'chill_breathe'
 })
 
+const INTJ_CELEBRATION_GIFS = Object.freeze([
+  '/assets/characters/intj/intj-celebrate-1.gif',
+  '/assets/characters/intj/intj-celebrate-2.gif',
+  '/assets/characters/intj/intj-celebrate-3.gif',
+  '/assets/characters/intj/intj-celebrate-4.gif',
+  '/assets/characters/intj/intj-celebrate-5.gif'
+])
+
 function hourOf(ts) {
   try {
     return new Date(ts).getHours()
@@ -287,6 +295,14 @@ function resolveRoleActionId(main_scene, environment) {
   return 'role_action_normal_placeholder'
 }
 
+function resolveVisualImage(profile) {
+  const mbti = profile && typeof profile.mbti_type === 'string'
+    ? profile.mbti_type
+    : ''
+  if (mbti !== 'INTJ') return null
+  return pickRandom(INTJ_CELEBRATION_GIFS)
+}
+
 function readOptionalContext(input) {
   if (!input || typeof input !== 'object') return {}
   if (input.context && typeof input.context === 'object') {
@@ -332,6 +348,7 @@ function generateFinishFeedback(input) {
     modifiers
   )
   const role_action_id = resolveRoleActionId(main_scene, environment)
+  const visual_image = resolveVisualImage(profile)
 
   return createFeedbackResult({
     main_scene,
@@ -339,7 +356,7 @@ function generateFinishFeedback(input) {
     environment,
     intensity,
     card_motion,
-    visual_image: null,
+    visual_image,
     copy_text,
     achievement_hint,
     role_action_id

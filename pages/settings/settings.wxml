@@ -57,12 +57,16 @@
 
     <view class="switchRow">
       <text class="label">是否显示完成数据</text>
-      <switch checked="{{show_completion_data}}" bindchange="onToggleCompletionData" color="#00FFB9" />
+      <view class="preference-switch {{show_completion_data ? 'is-on' : ''}}">
+        <switch class="preference-switch-native" checked="{{show_completion_data}}" bindchange="onToggleCompletionData" color="#202020" aria-label="是否显示完成数据" />
+      </view>
     </view>
 
     <view class="switchRow switchRow--last">
       <text class="label">是否开启佛系模式</text>
-      <switch checked="{{chill_mode}}" bindchange="onToggleChillMode" color="#00FFB9" />
+      <view class="preference-switch {{chill_mode ? 'is-on' : ''}}">
+        <switch class="preference-switch-native" checked="{{chill_mode}}" bindchange="onToggleChillMode" color="#202020" aria-label="是否开启佛系模式" />
+      </view>
     </view>
   </view>
 

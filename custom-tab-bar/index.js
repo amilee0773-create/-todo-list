@@ -1,8 +1,8 @@
 Component({
   data: {
     selected: 1,
-    color: 'rgba(255, 255, 255, 0.58)',
-    selectedColor: '#00FFB9',
+    color: 'var(--color-text-secondary)',
+    selectedColor: 'var(--color-text-primary)',
     list: [
       {
         pagePath: '/pages/achievements/achievements',

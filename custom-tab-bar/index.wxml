@@ -1,4 +1,4 @@
-<view class="tab-bar">
+<view class="tab-bar ui-tokens">
   <view class="tab-bar-surface" aria-hidden="true"></view>
   <view class="tab-bar-row">
     <view
@@ -19,7 +19,6 @@
         ></image>
         <text
           class="tab-text"
-          style="color: {{selected === index ? selectedColor : color}};"
         >{{item.text}}</text>
       </view>
     </view>

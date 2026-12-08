@@ -9,12 +9,8 @@
 
   <view class="home-content">
     <view class="companion-hero glass-card-strong">
-      <view class="home-hero-character" aria-hidden="true"></view>
+      <text class="hero-lit-label">今日已点亮</text>
       <view class="hero-inner">
-        <view class="hero-left">
-          <text class="hero-lit-label">今日已点亮</text>
-          <text class="hero-role-line">{{role_line}}</text>
-        </view>
         <view class="hero-lit-pill" wx:if="{{show_completion_data}}">
           <text class="hero-lit-num">{{lit_count}}</text>
           <text class="hero-lit-unit">DONE</text>
@@ -22,10 +18,13 @@
         <view class="hero-lit-pill hero-lit-pill-dim" wx:else>
           <text class="hero-lit-unit">点亮进度已静音</text>
         </view>
+        <view class="hero-left">
+          <text class="hero-role-line">{{role_line}}</text>
+        </view>
       </view>
     </view>
 
-    <view class="task-section">
+    <view class="task-section glass-card-strong">
       <text class="task-section-label">TODAY'S TO-DO</text>
 
       <view wx:if="{{pending_tasks.length === 0}}" class="empty-stage glass-card">
@@ -58,11 +57,11 @@
           >
             <view class="task-row">
               <view class="task-info">
+                <text class="task-title">{{item.title}}</text>
                 <view class="task-tags">
                   <text class="mist-pill task-tag">{{item.category}}</text>
                   <text class="mist-pill task-tag task-diff-pill">{{item.difficulty}}</text>
                 </view>
-                <text class="task-title">{{item.title}}</text>
               </view>
               <view class="task-actions">
                 <button
@@ -98,7 +97,7 @@
   </view>
 
   <view class="fab-wrap" wx:if="{{!showAddPanel && !showCelebration}}">
-    <button class="glass-fab" bindtap="onOpenAdd">➕ TO DO</button>
+    <button class="glass-fab" bindtap="onOpenAdd" aria-label="添加待办"><text class="fab-symbol">＋</text><text>TO DO</text></button>
   </view>
 
   <view wx:if="{{showAddPanel}}">

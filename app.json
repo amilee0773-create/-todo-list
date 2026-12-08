@@ -12,14 +12,14 @@
     "navigationBarBackgroundColor": "#FFFFFF",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#FFFFFF",
-    "backgroundTextStyle": "light"
+    "backgroundTextStyle": "dark"
   },
   "tabBar": {
     "custom": true,
-    "color": "rgba(255, 255, 255, 0.58)",
-    "selectedColor": "#00FFB9",
-    "backgroundColor": "#000000",
-    "borderStyle": "black",
+    "color": "#707070",
+    "selectedColor": "#171717",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/achievements/achievements",

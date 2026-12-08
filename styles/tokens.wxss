@@ -1,0 +1,60 @@
+/* MBTI 白色视觉；首页与共享导航按需使用独立 Neumorphism 材质 Token。 */
+page, .ui-tokens {
+  --color-page-bg: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-white: #FFFFFF;
+  --color-surface-muted: #F2F2F2;
+  --color-text-primary: #171717;
+  --color-text-secondary: #707070;
+  --color-text-muted: #999999;
+  --color-border: #D5D5D5;
+  --color-control-dark: #202020;
+  --color-control-light: #FFFFFF;
+  --color-control-pressed: #171717;
+  --color-overlay: rgba(0, 0, 0, 0.32);
+  --color-overlay-soft: rgba(0, 0, 0, 0.26);
+  --color-overlay-strong: rgba(0, 0, 0, 0.38);
+  /*
+   * Soft UI 双阴影：右下柔灰投影 + 左上高光。
+   * 不用黑色硬阴影；扩散大、对比低。
+   */
+  --shadow-floating:
+    10px 10px 24px rgba(174, 184, 204, 0.34),
+    -8px -8px 20px rgba(255, 255, 255, 0.95);
+  /* 选中 / 点击高悬浮：更明显抬起，仍保持柔和扩散 */
+  --shadow-elevated:
+    14px 16px 36px rgba(163, 177, 198, 0.42),
+    6px 8px 16px rgba(0, 0, 0, 0.04),
+    -8px -8px 22px rgba(255, 255, 255, 1);
+  --duration-elevate: 220ms;
+  /* 卡片专用 Soft UI。保留其他页面的既有视觉，不做全局替换。 */
+  --color-card-edge: #E7E7E7;
+  --color-card-edge-selected: #DADADA;
+  --shadow-card-rest: 0 3px 10px rgba(30, 25, 45, 0.03), 0 1px 3px rgba(30, 25, 45, 0.02);
+  --shadow-card-hover: 0 8px 20px rgba(30, 25, 45, 0.06), 0 2px 5px rgba(30, 25, 45, 0.035);
+  --shadow-card-selected: 0 6px 16px rgba(30, 25, 45, 0.065), 0 2px 4px rgba(30, 25, 45, 0.04);
+  --duration-card-state: 140ms;
+  --card-hover-lift: -2px;
+  --card-press-lift: -1px;
+  /* 第三轮：同色表面，左上白色高光 / 右下冷灰投影；仅首页和导航消费。 */
+  --color-neu-surface: #F4F5F8;
+  --color-neu-text: #191919;
+  --color-neu-secondary: #888888;
+  --shadow-neu-raised:
+    8px 8px 18px rgba(174, 181, 195, 0.42),
+    -8px -8px 18px rgba(255, 255, 255, 0.95);
+  --shadow-neu-inset:
+    inset 6px 6px 14px rgba(174, 181, 195, 0.38),
+    inset -6px -6px 14px rgba(255, 255, 255, 0.95);
+  /* 小型圆形控件使用较短的阴影，避免与容器的凹面混在一起。 */
+  --shadow-neu-control-raised:
+    4px 4px 9px rgba(174, 181, 195, 0.42),
+    -4px -4px 9px rgba(255, 255, 255, 0.95);
+  --shadow-neu-control-inset:
+    inset 3px 3px 6px rgba(174, 181, 195, 0.38),
+    inset -3px -3px 6px rgba(255, 255, 255, 0.95);
+  --radius-floating: 44rpx;
+  --radius-card: 32rpx;
+  --radius-control: 28rpx;
+  --radius-pill: 999rpx;
+}

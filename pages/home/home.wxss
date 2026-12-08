@@ -1,11 +1,16 @@
+/* 首页材质：主卡凸起、清单内凹、条目平面、操作控件凸起 / 按压内凹。 */
+page { background-color: var(--color-neu-surface); }
 .home-page {
+  --color-page-bg: var(--color-neu-surface);
+  --color-text-primary: var(--color-neu-text);
+  --color-text-secondary: var(--color-neu-secondary);
   min-height: 100vh;
   position: relative;
-  background: transparent;
+  background: var(--color-page-bg);
 }
 
 .home-page.mist-page-bg {
-  background: transparent;
+  background: var(--color-page-bg);
 }
 
 .home-page-bg {
@@ -16,6 +21,7 @@
   height: 100%;
   z-index: 0;
   pointer-events: none;
+  visibility: hidden;
 }
 
 .home-page-mask {
@@ -25,165 +31,172 @@
   width: 100%;
   height: 100%;
   z-index: 1;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0.46) 0%,
-      rgba(0, 0, 0, 0.30) 46%,
-      rgba(0, 0, 0, 0.54) 100%
-    );
+  background: var(--color-page-bg);
   pointer-events: none;
 }
 
 .home-content {
   position: relative;
   z-index: 2;
-  /* 与主卡片左右内边距共用，供「今日待办」与「今日已点亮」左缘对齐 */
   --home-hero-inline-pad: 28rpx;
-  padding: calc(env(safe-area-inset-top) + 88rpx) 32rpx calc(200rpx + env(safe-area-inset-bottom));
+  padding: calc(env(safe-area-inset-top) + 102rpx) 32rpx calc(270rpx + env(safe-area-inset-bottom));
 }
 
 .companion-hero {
   position: relative;
   overflow: hidden;
-  padding: 32rpx var(--home-hero-inline-pad) 28rpx;
-  border-radius: 78rpx;
+  padding: 32rpx 36rpx 36rpx;
+  border-radius: var(--radius-floating);
   animation: heroFadeIn 480ms ease-out both;
+  background: var(--color-neu-surface);
+  box-shadow: var(--shadow-neu-raised);
+  outline: none;
+  outline-offset: -1px;
+  border: 0;
 }
 
-.home-hero-character {
-  display: block;
-  width: 280rpx;
-  height: 280rpx;
-  margin: 0 auto 20rpx;
-  background: transparent;
-  opacity: 0;
-  filter: drop-shadow(0 14rpx 28rpx rgba(120, 88, 200, 0.18)) drop-shadow(0 10rpx 22rpx rgba(0, 255, 185, 0.10));
-  box-shadow: none;
-}
 
 .hero-inner {
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 20rpx;
+  gap: 32rpx;
+  margin-top: 20rpx;
 }
 
 .hero-left {
   flex: 1;
   min-width: 0;
-  padding-right: 8rpx;
+  padding-right: 0;
 }
 
 .hero-lit-label,
 .task-section-label {
   display: block;
-  font-size: 30rpx;
-  font-weight: 500;
-  color: #00FFB9;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--color-text-primary);
   line-height: 1.5;
-  letter-spacing: 0;
+  letter-spacing: 1.5rpx;
   text-align: left;
+  padding: 0 32rpx;
+  padding-left: 32rpx;
 }
 
 .hero-role-line {
   display: block;
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.58);
-  line-height: 1.65;
+  margin-top: 0;
+  font-size: 24rpx;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  line-height: 1.75;
 }
 
-/* 点亮计数：液态绿玻璃块 */
 .hero-lit-pill {
   flex-shrink: 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 108rpx;
-  height: 108rpx;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  width: auto;
+  height: auto;
   padding: 0;
-  border-radius: 50%;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%) bottom center / 42% 2rpx no-repeat,
-    linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 46%, rgba(0, 0, 0, 0.42) 100%);
-  border: 1rpx solid rgba(255, 255, 255, 0.15);
-  box-shadow:
-    0 14rpx 28rpx rgba(0, 0, 0, 0.28),
-    0 0 18rpx rgba(0, 255, 185, 0.08),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.10);
-  backdrop-filter: blur(18px) saturate(112%);
-  -webkit-backdrop-filter: blur(18px) saturate(112%);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-sizing: border-box;
+  min-width: 172rpx;
+  gap: 12rpx;
 }
 
 .hero-lit-pill-dim {
-  width: 108rpx;
-  height: 108rpx;
+  width: auto;
+  height: auto;
   padding: 0;
-  border-radius: 50%;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.42) 50%, rgba(255, 255, 255, 0) 100%) bottom center / 40% 2rpx no-repeat,
-    linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.36) 100%);
-  border: 1rpx solid rgba(255, 255, 255, 0.12);
-  box-shadow:
-    0 12rpx 24rpx rgba(0, 0, 0, 0.24),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(16px) saturate(110%);
-  -webkit-backdrop-filter: blur(16px) saturate(110%);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  min-width: 0;
 }
 
 .hero-lit-num {
-  font-size: 40rpx;
+  font-size: 112rpx;
   font-weight: 600;
-  color: #00FFB9;
-  line-height: 1.1;
-  text-align: center;
+  color: var(--color-text-primary);
+  line-height: 1;
+  text-align: left;
+  letter-spacing: -4rpx;
 }
 
 .hero-lit-unit {
-  margin-top: 4rpx;
+  margin-top: 0;
   font-size: 18rpx;
-  color: rgba(255, 255, 255, 0.58);
-  line-height: 1.4;
-  text-align: center;
-  letter-spacing: 1.5rpx;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  text-align: left;
+  letter-spacing: 1rpx;
 }
 
 .task-section {
-  margin-top: 40rpx;
+  position: relative;
+  margin-top: 28rpx;
+  padding: 28rpx 0 8rpx;
+  overflow: hidden;
+}
+
+/* 覆盖在不透明的侧滑任务表面上，保证整张清单的内凹边缘连续。
+   不拦截点击，也不参与布局或任务 transform。 */
+.home-page .task-section::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  box-shadow: var(--shadow-neu-inset);
 }
 
 .task-section-label {
-  /* 与主卡内「今日已点亮」共用 --home-hero-inline-pad 左缘基准 */
-  padding: 0;
-  padding-left: var(--home-hero-inline-pad);
+  padding: 0 32rpx;
+  padding-left: 32rpx;
   margin: 0;
   white-space: nowrap;
+  font-size: 22rpx;
+  letter-spacing: 1.5rpx;
+  line-height: 1.5;
 }
 
 .task-list {
-  margin-top: 20rpx;
+  margin-top: 14rpx;
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
+  gap: 0;
 }
 
 .task-swipe-wrap {
   position: relative;
   overflow: hidden;
-  border-radius: 48rpx;
+  border-radius: 0;
+  /* 保留原有行高，取消可见的横向分隔。 */
+  border-bottom: 1rpx solid transparent;
 }
 
 .task-swipe-delete {
   position: absolute;
-  top: 0;
+  top: 1rpx;
   right: 0;
-  bottom: 0;
+  bottom: 1rpx;
   width: 128rpx;
   z-index: 0;
   display: flex;
@@ -193,7 +206,7 @@
   padding: 0;
   border: none;
   border-radius: 0;
-  background: rgba(72, 52, 52, 0.42);
+  background: var(--color-control-dark);
   box-sizing: border-box;
 }
 
@@ -209,10 +222,11 @@
   border-radius: 0;
   font-size: 24rpx;
   font-weight: 500;
-  color: rgba(210, 140, 132, 0.92);
+  color: var(--color-control-light);
   line-height: 1.2;
   text-align: center;
   box-sizing: border-box;
+  background: transparent;
 }
 
 .task-swipe-body {
@@ -230,9 +244,17 @@
 }
 
 .task-card {
-  padding: 22rpx 24rpx;
+  padding: 26rpx 28rpx 26rpx 32rpx;
   box-sizing: border-box;
   overflow: hidden;
+  transition: box-shadow var(--duration-card-state) ease,
+    outline-color var(--duration-card-state) ease,
+    border-color var(--duration-card-state) ease;
+}
+
+.task-card:active {
+  box-shadow: none;
+  outline: none;
 }
 
 .task-row {
@@ -254,6 +276,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12rpx;
+  margin-top: 12rpx;
+  align-items: center;
 }
 
 .task-tag {
@@ -261,27 +285,28 @@
 }
 
 .task-diff-pill {
-  color: rgba(255, 255, 255, 0.58);
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(0, 0, 0, 0.28) 100%);
-  border: 1rpx solid rgba(255, 255, 255, 0.12);
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
 }
 
 .task-title {
   display: block;
-  margin-top: 14rpx;
+  margin-top: 0;
   font-size: 28rpx;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.94);
+  color: var(--color-text-primary);
   line-height: 1.55;
   word-break: break-all;
   overflow-wrap: anywhere;
 }
 
 .task-actions {
-  flex: 0 0 76rpx;
-  width: 76rpx;
-  max-width: 76rpx;
+  flex: 0 0 88rpx;
+  width: 88rpx;
+  max-width: 88rpx;
   flex-shrink: 0;
   align-self: stretch;
   display: flex;
@@ -296,33 +321,36 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 76rpx;
-  height: 76rpx;
-  max-width: 76rpx;
+  width: 88rpx;
+  height: 88rpx;
+  max-width: 88rpx;
   padding: 0;
   margin: 0;
   border-radius: 50%;
   line-height: 1;
-  color: #000000;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%) bottom center / 45% 2rpx no-repeat,
-    linear-gradient(180deg, rgba(0, 255, 185, 0.98) 0%, rgba(0, 255, 185, 0.72) 100%);
-  border: 1rpx solid rgba(255, 255, 255, 0.22);
-  box-shadow:
-    0 8rpx 16rpx rgba(0, 0, 0, 0.22),
-    0 0 10rpx rgba(0, 255, 185, 0.10),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.42);
-  backdrop-filter: blur(12px) saturate(112%);
-  -webkit-backdrop-filter: blur(12px) saturate(112%);
+  color: var(--color-neu-text);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .task-done-check {
-  display: block;
-  font-size: 36rpx;
-  font-weight: 700;
+  display: flex;
+  font-size: 28rpx;
+  font-weight: 500;
   line-height: 1;
-  color: #000000;
+  color: var(--color-neu-text);
   text-align: center;
+  align-items: center;
+  justify-content: center;
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: var(--color-neu-surface);
+  box-shadow: var(--shadow-neu-control-raised);
+  transition: box-shadow var(--duration-card-state) ease;
 }
 
 .task-done-btn::after {
@@ -330,28 +358,28 @@
 }
 
 .task-done-btn:active {
-  opacity: 0.88;
+  opacity: 1;
+}
+
+.home-page .task-done-btn:active .task-done-check {
+  box-shadow: var(--shadow-neu-control-inset);
 }
 
 .migrate-strip {
   margin-top: 18rpx;
   padding: 16rpx 18rpx;
-  border-radius: 20rpx;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.42) 50%, rgba(255, 255, 255, 0) 100%) bottom center / 40% 2rpx no-repeat,
-    linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.34) 100%);
-  border: 1rpx solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(16px) saturate(110%);
-  -webkit-backdrop-filter: blur(16px) saturate(110%);
-  box-shadow:
-    0 12rpx 24rpx rgba(0, 0, 0, 0.22),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-card);
+  background: var(--color-neu-surface);
+  border: 1rpx solid transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
 
 .migrate-hint {
   display: block;
   font-size: 20rpx;
-  color: rgba(255, 255, 255, 0.58);
+  color: var(--color-text-secondary);
   line-height: 1.55;
 }
 
@@ -368,38 +396,37 @@
   height: 52rpx;
   padding: 0 20rpx;
   margin: 0;
-  border-radius: 999rpx;
+  border-radius: var(--radius-card);
   font-size: 20rpx;
   font-weight: 500;
   line-height: 1;
-  color: rgba(255, 255, 255, 0.82);
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(0, 0, 0, 0.30) 100%);
-  box-shadow:
-    0 10rpx 18rpx rgba(0, 0, 0, 0.22),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.08);
-  border: 1rpx solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(12px) saturate(110%);
-  -webkit-backdrop-filter: blur(12px) saturate(110%);
+  color: var(--color-text-primary);
+  background: var(--color-neu-surface);
+  box-shadow: none;
+  border: 1rpx solid transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .empty-stage {
   position: relative;
-  margin: 24rpx auto 0;
-  max-width: 600rpx;
-  padding: 56rpx 32rpx 60rpx;
-  border-radius: 70rpx;
-  text-align: center;
+  margin: 0;
+  max-width: none;
+  padding: 44rpx 32rpx 48rpx;
+  border-radius: 0;
+  text-align: left;
   overflow: hidden;
+  background: var(--color-neu-surface);
+  box-shadow: none;
 }
 
 .empty-title {
   position: relative;
   z-index: 1;
   display: block;
-  font-size: 28rpx;
+  font-size: 26rpx;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.94);
+  color: var(--color-text-primary);
   line-height: 1.5;
 }
 
@@ -408,16 +435,16 @@
   z-index: 1;
   display: block;
   margin-top: 12rpx;
-  font-size: 22rpx;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.58);
+  font-size: 23rpx;
+  font-weight: 400;
+  color: var(--color-text-secondary);
   line-height: 1.65;
 }
 
 .fab-wrap {
   position: fixed;
   left: 50%;
-  bottom: calc(128rpx + env(safe-area-inset-bottom));
+  bottom: calc(150rpx + env(safe-area-inset-bottom));
   z-index: 100;
   display: flex;
   justify-content: center;
@@ -438,38 +465,30 @@
 @import "../../components/TaskAddPanel/TaskAddPanel.wxss";
 @import "../../components/CelebrationModal/CelebrationModal.wxss";
 
-/* Home 深色玻璃覆写 — 对齐 select 面材，不改布局尺寸 */
 .home-page .glass-card-strong,
 .home-page .companion-hero.glass-card-strong {
-  border-radius: 78rpx;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.70) 50%, rgba(255, 255, 255, 0) 100%) bottom center / 58% 4rpx no-repeat,
-    linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 48%, rgba(0, 0, 0, 0.38) 100%);
-  border: 1rpx solid rgba(255, 255, 255, 0.15);
-  box-shadow:
-    0 18rpx 40rpx rgba(0, 0, 0, 0.32),
-    0 0 24rpx rgba(0, 255, 185, 0.06),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(22px) saturate(112%);
-  -webkit-backdrop-filter: blur(22px) saturate(112%);
+  border-radius: var(--radius-floating);
+  background: var(--color-neu-surface);
+  border: 0;
+  box-shadow: var(--shadow-neu-raised);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  outline: none;
+  outline-offset: -1px;
 }
 
 .home-page .glass-card,
 .home-page .task-card.glass-card {
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.65) 50%, rgba(255, 255, 255, 0) 100%) bottom center / 54% 3rpx no-repeat,
-    linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.36) 100%);
-  border: 1rpx solid rgba(255, 255, 255, 0.14);
-  box-shadow:
-    0 16rpx 32rpx rgba(0, 0, 0, 0.28),
-    0 0 18rpx rgba(0, 255, 185, 0.05),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.10);
-  backdrop-filter: blur(20px) saturate(112%);
-  -webkit-backdrop-filter: blur(20px) saturate(112%);
+  background: var(--color-neu-surface);
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: 0;
 }
 
 .home-page .task-swipe-wrap {
-  border-radius: 48rpx;
+  border-radius: 0;
 }
 
 .home-page .task-swipe-wrap .task-card.glass-card,
@@ -478,47 +497,45 @@
 }
 
 .home-page .empty-stage.glass-card {
-  border-radius: 70rpx;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.65) 50%, rgba(255, 255, 255, 0) 100%) bottom center / 54% 3rpx no-repeat,
-    linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.36) 100%);
-  border: 1rpx solid rgba(255, 255, 255, 0.14);
-  box-shadow:
-    0 16rpx 32rpx rgba(0, 0, 0, 0.28),
-    0 0 18rpx rgba(0, 255, 185, 0.05),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.10);
-  backdrop-filter: blur(20px) saturate(112%);
-  -webkit-backdrop-filter: blur(20px) saturate(112%);
+  border-radius: 0;
+  background: var(--color-neu-surface);
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  outline: none;
 }
 
 .home-page .mist-pill {
-  color: rgba(255, 255, 255, 0.72);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(0, 0, 0, 0.28) 100%);
-  border: 1rpx solid rgba(255, 255, 255, 0.12);
-  box-shadow:
-    0 8rpx 16rpx rgba(0, 0, 0, 0.20),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.08);
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: var(--radius-pill);
+  font-size: 19rpx;
+  padding: 5rpx 12rpx;
+  line-height: 1.4;
 }
 
 .home-page .glass-fab {
-  height: 100rpx;
-  padding: 0 28rpx;
-  border-radius: 999rpx;
-  font-size: 32rpx;
-  font-weight: 650;
-  color: #000000;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%) bottom center / 66% 5rpx no-repeat,
-    rgba(0, 255, 185, 0.98);
-  border: 1rpx solid rgba(255, 255, 255, 0.20);
-  box-shadow: 0 16rpx 36rpx rgba(0, 0, 0, 0.24);
+  height: 92rpx;
+  padding: 0 40rpx;
+  border-radius: var(--radius-pill);
+  font-size: 27rpx;
+  font-weight: 600;
+  color: var(--color-neu-text);
+  background: var(--color-neu-surface);
+  border: 0;
+  box-shadow: var(--shadow-neu-raised);
+  transition: box-shadow var(--duration-card-state) ease;
   filter: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 280rpx;
+  gap: 16rpx;
 }
 
-/* ── 左滑移除：自定义深色确认弹层 ── */
 .delete-confirm-mask {
   position: fixed;
   left: 0;
@@ -531,17 +548,20 @@
   justify-content: center;
   padding: 48rpx 40rpx;
   box-sizing: border-box;
-  background: rgba(0, 0, 0, 0.72);
+  background: var(--color-overlay);
 }
 
 .delete-confirm-card {
   width: 100%;
   max-width: 560rpx;
-  border-radius: 40rpx;
+  border-radius: var(--radius-floating);
   overflow: hidden;
-  background: #0C0F0E;
-  border: 1rpx solid rgba(247, 250, 248, 0.10);
-  box-shadow: 0 18rpx 40rpx rgba(0, 0, 0, 0.36);
+  background: var(--color-surface-white);
+  border: 1rpx solid var(--color-border);
+  box-shadow: var(--shadow-card-rest);
+  border-color: var(--color-card-edge);
+  outline: 1px solid var(--color-card-edge);
+  outline-offset: -1px;
 }
 
 .delete-confirm-body {
@@ -553,7 +573,7 @@
   display: block;
   font-size: 32rpx;
   font-weight: 600;
-  color: #F7FAF8;
+  color: var(--color-text-primary);
   line-height: 1.4;
 }
 
@@ -562,14 +582,14 @@
   margin-top: 16rpx;
   font-size: 24rpx;
   font-weight: 400;
-  color: rgba(247, 250, 248, 0.48);
+  color: var(--color-text-secondary);
   line-height: 1.65;
 }
 
 .delete-confirm-actions {
   display: flex;
   align-items: stretch;
-  border-top: 1rpx solid rgba(247, 250, 248, 0.10);
+  border-top: 1rpx solid var(--color-border);
 }
 
 .delete-confirm-btn {
@@ -583,26 +603,50 @@
 }
 
 .delete-confirm-btn:active {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--color-surface-muted);
 }
 
 .delete-confirm-vdivider {
   width: 1rpx;
   align-self: stretch;
-  background: rgba(247, 250, 248, 0.10);
+  background: var(--color-border);
   flex-shrink: 0;
 }
 
 .delete-confirm-cancel {
   font-size: 28rpx;
   font-weight: 500;
-  color: rgba(247, 250, 248, 0.72);
+  color: var(--color-text-secondary);
   line-height: 1.3;
 }
 
 .delete-confirm-remove {
   font-size: 28rpx;
   font-weight: 500;
-  color: #E28B8B;
+  color: var(--color-text-primary);
   line-height: 1.3;
+}
+
+
+.home-page .task-card.glass-card:active {
+  background: var(--color-neu-surface);
+  outline: none;
+  box-shadow: none;
+}
+.home-page .companion-hero.glass-card-strong:active { box-shadow: var(--shadow-neu-raised); }
+.home-page .task-section.glass-card-strong,
+.home-page .task-section.glass-card-strong:active { box-shadow: none; }
+.home-page .glass-fab:active {
+  color: var(--color-neu-text);
+  background: var(--color-neu-surface);
+  box-shadow: var(--shadow-neu-inset);
+}
+.home-page .task-swipe-wrap:last-child { border-bottom: 0; }
+.home-page .task-diff-pill { background: transparent; padding: 0; }
+.home-page .task-diff-pill::before { content: '·'; margin-right: 10rpx; }
+.home-page .hero-lit-pill-dim .hero-lit-unit { font-size: 22rpx; letter-spacing: 0; }
+.fab-symbol { font-size: 34rpx; font-weight: 400; line-height: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .home-page .task-swipe-body:not(.is-swiping):hover { background: var(--color-neu-surface); }
+  .home-page .companion-hero.glass-card-strong:hover { box-shadow: var(--shadow-neu-raised); }
 }

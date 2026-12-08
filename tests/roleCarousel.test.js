@@ -128,7 +128,7 @@ test('select page binds the center-anchor carousel interaction contract', () => 
   assert.match(script, /buildCards/)
   assert.match(script, /positionFromDrag/)
   assert.match(script, /snapPosition/)
-  assert.match(markup, /src="\/assets\/tab\/settings\.png"/)
+  assert.match(markup, /class="select-heart-glyph"/)
   assert.match(styles, /width: 668rpx;/)
   assert.match(styles, /height: 154rpx;/)
 })
